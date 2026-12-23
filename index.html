@@ -1522,12 +1522,12 @@ async function gistPush() {
 async function gistPull() {
   const { token, gistId } = saveGistInputs();
   const stEl = document.getElementById("gist-status");
-  if (!token || !gistId) { stEl.textContent = "拉取需要同时填写 Token 和 Gist ID。"; return; }
+  if (!gistId) { stEl.textContent = "请填入你的 Gist ID（拉取时 Token 可留空）。"; return; }
   stEl.textContent = "正在从私有 Gist 拉取…";
   try {
-    const res = await fetch(`https://api.github.com/gists/${gistId}`, {
-      headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }
-    });
+    const headers = { Accept: "application/vnd.github+json" };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch(`https://api.github.com/gists/${gistId}`, { headers });
     const data = await res.json();
     if (!res.ok) throw new Error(data.message || res.status);
     const content = data.files?.["vocab_studio_state.json"]?.content;
