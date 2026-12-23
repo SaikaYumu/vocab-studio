@@ -2,7 +2,12 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0b1120" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/svg+xml" href="./icon.svg" />
 <title>Vocab Studio · 1K–20K 英语词汇诊断 &amp; 语境微阅读</title>
 <style>
   :root {
@@ -41,7 +46,7 @@
   .topbar-inner {
     max-width: 1000px;
     margin: 0 auto;
-    padding: 12px 16px;
+    padding: 11px 16px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -80,7 +85,7 @@
   }
   .container {
     max-width: 960px;
-    margin: 22px auto 70px;
+    margin: 20px auto 72px;
     padding: 0 14px;
   }
   .panel {
@@ -108,6 +113,19 @@
   .pill-green { background: rgba(52,211,153,0.16); color: var(--green); }
   .pill-amber { background: rgba(251,191,36,0.16); color: var(--amber); }
 
+  .resume-banner {
+    background: rgba(251, 191, 36, 0.12);
+    border: 1.5px solid rgba(251, 191, 36, 0.45);
+    border-radius: 14px;
+    padding: 13px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
   .stat-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -121,20 +139,20 @@
     padding: 14px 16px;
   }
   .stat-card .k { font-size: 12px; color: var(--muted); }
-  .stat-card .v { font-size: 26px; font-weight: 800; margin: 3px 0; color: #fff; }
+  .stat-card .v { font-size: 25px; font-weight: 800; margin: 3px 0; color: #fff; }
   .stat-card .s { font-size: 12px; color: #cbd5e1; }
 
   .choice-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 11px;
     margin: 12px 0 18px;
   }
   .mode-card {
     background: var(--card);
     border: 1.5px solid var(--border);
     border-radius: 14px;
-    padding: 14px 16px;
+    padding: 13px 15px;
     cursor: pointer;
     text-align: left;
     color: var(--text);
@@ -149,7 +167,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
+    gap: 6px;
     border-radius: 11px;
     padding: 10px 18px;
     font-size: 14px;
@@ -161,9 +179,26 @@
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-primary { background: var(--accent); color: #082f49; }
   .btn-primary:hover:not(:disabled) { background: #7dd3fc; }
+  .btn-purple { background: rgba(192,132,252,0.2); border-color: rgba(192,132,252,0.5); color: #e9d5ff; }
+  .btn-purple:hover:not(:disabled) { background: rgba(192,132,252,0.32); }
   .btn-ghost { background: transparent; border-color: var(--border); color: var(--text); }
   .btn-ghost:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
   .btn-sm { padding: 6px 12px; font-size: 12.5px; }
+
+  .speak-btn {
+    border: 1px solid var(--border);
+    background: rgba(56,189,248,0.12);
+    color: var(--accent);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    vertical-align: middle;
+    margin-left: 8px;
+    transition: all 0.12s ease;
+  }
+  .speak-btn:hover { background: var(--accent); color: #082f49; }
 
   /* Quiz */
   .prog-meta {
@@ -173,22 +208,24 @@
     font-size: 13px;
     color: var(--muted);
     margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 8px;
   }
   .bar-bg {
     height: 7px;
     background: #0b1120;
     border-radius: 999px;
     overflow: hidden;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
   .bar-fill {
     height: 100%;
     background: linear-gradient(90deg, #38bdf8, #818cf8);
     transition: width 0.2s ease;
   }
-  .word-stage { text-align: center; padding: 12px 8px 20px; }
+  .word-stage { text-align: center; padding: 10px 8px 20px; }
   .word-big { font-size: 38px; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
-  .word-sub { margin-top: 6px; font-size: 15px; color: var(--muted); }
+  .word-sub { margin-top: 6px; font-size: 15px; color: var(--muted); display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; }
   .opt-list { display: flex; flex-direction: column; gap: 10px; }
   .opt-btn {
     width: 100%;
@@ -235,7 +272,7 @@
     grid-template-columns: repeat(20, minmax(26px, 1fr));
     gap: 5px;
     align-items: end;
-    height: 174px;
+    height: 176px;
     padding: 16px 10px 8px;
     background: rgba(11, 17, 32, 0.65);
     border: 1px solid var(--border);
@@ -265,6 +302,15 @@
   }
   .bcol-bar { width: 100%; border-radius: 6px 6px 0 0; transition: height 0.4s ease; }
   .bcol-lbl { font-size: 10.5px; color: #cbd5e1; font-weight: 600; white-space: nowrap; }
+
+  /* Trend SVG Chart */
+  .trend-wrap {
+    background: rgba(11, 17, 32, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin: 12px 0 18px;
+  }
 
   table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
   th, td { text-align: left; padding: 9px 7px; border-bottom: 1px solid rgba(42,58,88,0.75); vertical-align: top; }
@@ -353,9 +399,11 @@
     margin-top: 14px;
   }
   .save-indicator { font-size: 12.5px; color: var(--green); }
+  .chk-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #cbd5e1; cursor: pointer; }
   @media (max-width: 600px) {
-    .panel { padding: 18px 15px; }
-    .word-big { font-size: 30px; }
+    .panel { padding: 17px 14px; }
+    .word-big { font-size: 31px; }
+    .opt-btn { padding: 14px 13px; font-size: 14.5px; }
   }
 </style>
 </head>
@@ -363,95 +411,120 @@
 
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="brand"><span class="dot"></span> Vocab Studio · 在线词汇诊断与微阅读</div>
+    <div class="brand"><span class="dot"></span> Vocab Studio · 词汇雷达与微阅读</div>
     <nav class="nav-tabs">
-      <button class="tab-btn active" data-tab="test" onclick="switchTab('test')">大范围词汇测试</button>
-      <button class="tab-btn" data-tab="reading" onclick="switchTab('reading')">微阅读 &amp; 自由贴文</button>
-      <button class="tab-btn" data-tab="history" onclick="switchTab('history')">历史记录 &amp; 云同步</button>
+      <button class="tab-btn active" data-tab="test" onclick="switchTab('test')">词汇测试</button>
+      <button class="tab-btn" data-tab="reading" onclick="switchTab('reading')">微阅读 &amp; 贴文</button>
+      <button class="tab-btn" data-tab="history" onclick="switchTab('history')">走势 &amp; 错词账本</button>
     </nav>
   </div>
 </header>
 
 <main class="container">
 
-  <!-- TAB 1: LARGE-SCALE VOCAB TEST -->
+  <!-- TAB 1: VOCAB TEST -->
   <section id="tab-test">
+    <div id="draft-banner" class="resume-banner hidden">
+      <div>
+        <b style="color:var(--amber)">⏱️ 检测到未完成的测验草稿</b>
+        <div class="muted" id="draft-info" style="color:#fef3c7"></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" onclick="resumeDraft()">继续作答</button>
+        <button class="btn btn-ghost btn-sm" onclick="discardDraft()">丢弃草稿</button>
+      </div>
+    </div>
+
     <div id="test-setup" class="panel">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
         <span class="pill" id="bank-pill">正在加载 1K–20K 词库…</span>
-        <span class="save-indicator">● 自动保存到浏览器 + 支持导出 / 私有 Gist 云同步</span>
+        <span class="save-indicator" id="global-sync-badge">● 自动存本地浏览器 + 支持私有 Gist 云同步</span>
       </div>
-      <h1>1K–20K 大范围无水分词汇量测试</h1>
-      <div class="muted">纯静态在线运行（无需本地启动）。基于 <b>10,362 个清洗后的 COCA+BNC 原形词</b>实时随机组卷，自动避开近 3 次已考词，支持母语者风格<b>英英释义</b>与<b>英中释义</b>一键切换。</div>
+      <h1>1K–20K 大范围无水分词汇诊断</h1>
+      <div class="muted">基于 <b>10,361 个精洗 COCA+BNC 原形词</b>实时抽卷，支持 <b>智能自适应 CAT</b>、<b>英英 / 英中双模式</b>、<b>美音免费朗读 🔊</b> 与 <b>中途断电自动续答</b>。</div>
 
       <h2>① 选择测验方式</h2>
       <div class="choice-grid">
         <button class="mode-card selected" id="mode-en" onclick="pickMode('en')">
-          <div class="t">英英释义模式（Monolingual · 母语者方式）</div>
-          <div class="d">用简明英文句子解释目标词，模拟 Paul Nation 原版 VST，绕开翻译失真，直接测英文语义直觉。</div>
+          <div class="t">英英释义（Monolingual · 母语方式）</div>
+          <div class="d">用简明英文解释目标词，直接检验英文语义直觉与阅读处理速度。</div>
         </button>
         <button class="mode-card" id="mode-zh" onclick="pickMode('zh')">
-          <div class="t">英中释义模式（Bilingual · 纯测词义）</div>
-          <div class="d">四个同词性中文核心义 + “我不知道”跳过项，排除阅读英文选项干扰，快速摸清各频段真实掌握率。</div>
+          <div class="t">英中释义（Bilingual · 纯测词义）</div>
+          <div class="d">四个同词性中文核心义 + “我不知道”，无干扰快速摸底词量。</div>
         </button>
       </div>
 
       <h2>② 选择测验规模</h2>
       <div class="choice-grid" id="size-grid">
-        <button class="mode-card" data-size="60" onclick="pickSize(60)">
-          <div class="t">60 题 · 快速摸底</div>
-          <div class="d">1K–15K，每档 4 题（约 3–4 分钟）</div>
+        <button class="mode-card selected" data-size="cat" onclick="pickSize('cat')">
+          <div class="t">⚡ 智能自适应 · 60 题（推荐）</div>
+          <div class="d">前 15 题全谱探针，后 45 题自动聚焦你的真实边界段，省一半时间、误差更窄。</div>
         </button>
-        <button class="mode-card selected" data-size="100" onclick="pickSize(100)">
-          <div class="t">100 题 · 标准全频段（推荐）</div>
-          <div class="d">1K–20K，每档 5 题（约 5–8 分钟）</div>
+        <button class="mode-card" data-size="100" onclick="pickSize('100')">
+          <div class="t">100 题 · 全频段均匀测</div>
+          <div class="d">1K–20K 每档固定 5 题，适合画完整 20 档基线。</div>
         </button>
-        <button class="mode-card" data-size="140" onclick="pickSize(140)">
-          <div class="t">140 题 · 学术 VST 标准量</div>
-          <div class="d">1K–14K，每档 10 题（约 10 分钟）</div>
+        <button class="mode-card" data-size="140" onclick="pickSize('140')">
+          <div class="t">140 题 · 学术 VST 标准</div>
+          <div class="d">1K–14K 每档 10 题，对齐 Paul Nation 经典标准量。</div>
         </button>
-        <button class="mode-card" data-size="200" onclick="pickSize(200)">
+        <button class="mode-card" data-size="200" onclick="pickSize('200')">
           <div class="t">200 题 · 超大规模精测</div>
-          <div class="d">1K–20K，每档 10 题（约 14 分钟）</div>
+          <div class="d">1K–20K 每档 10 题，最精细全谱扫描。</div>
         </button>
       </div>
 
       <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px">
         <button class="btn btn-primary" id="btn-start-quiz" disabled onclick="startQuiz()">加载词库中…</button>
-        <span class="muted">选「我不知道」记 0 分不扣分；选错做四选一 -1/3 猜测校正。</span>
+        <label class="chk-lbl"><input type="checkbox" id="chk-autospeak" onchange="toggleAutoSpeak(this.checked)" /> 出题时自动朗读美音 🔊</label>
+        <span class="muted">选「我不知道」0 分不倒扣；选错按 -1/3 猜测校正。</span>
       </div>
     </div>
 
     <!-- Active Quiz -->
     <div id="test-running" class="panel hidden">
       <div class="prog-meta">
-        <span class="pill" id="run-badge">英英模式 · 100 题</span>
-        <span id="run-progress">1 / 100</span>
+        <span class="pill" id="run-badge">测验中</span>
+        <div style="display:flex;align-items:center;gap:12px">
+          <label class="chk-lbl" style="font-size:12px"><input type="checkbox" id="chk-autospeak-run" onchange="toggleAutoSpeak(this.checked)" /> 自动读音</label>
+          <span id="run-progress">1 / 60</span>
+        </div>
       </div>
       <div class="bar-bg"><div class="bar-fill" id="run-bar" style="width:0%"></div></div>
 
       <div class="word-stage">
-        <div class="word-big" id="q-word"></div>
-        <div class="word-sub"><span id="q-pos" style="color:var(--accent);font-weight:700"></span> <span id="q-ipa" style="margin-left:8px"></span></div>
+        <div>
+          <span class="word-big" id="q-word"></span>
+          <button class="speak-btn" onclick="speakCurrentWord()" title="朗读发音 (快捷键 R)">🔊</button>
+        </div>
+        <div class="word-sub">
+          <span id="q-pos" style="color:var(--accent);font-weight:700"></span>
+          <span id="q-ipa"></span>
+          <span id="q-phase-hint" class="pill pill-purple hidden"></span>
+        </div>
       </div>
 
       <div class="opt-list" id="q-opts"></div>
 
       <div class="nav-foot">
-        <button class="btn btn-ghost btn-sm" id="btn-prev" onclick="prevQuestion()">← 上一题</button>
-        <span>快捷键：<b>1–4</b> 选答案 · <b>0 / 空格</b> 我不知道 · <b>←</b> 返回</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost btn-sm" id="btn-prev" onclick="prevQuestion()">← 上一题</button>
+          <button class="btn btn-ghost btn-sm" onclick="pauseAndExit()">暂存退出</button>
+        </div>
+        <span>快捷键：<b>1–4</b> 选答案 · <b>0 / 空格</b> 不知道 · <b>R</b> 读音 · <b>←</b> 返回</span>
       </div>
     </div>
 
     <!-- Result -->
     <div id="test-result" class="panel hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <span class="pill pill-green">已自动保存到浏览器历史与生词账本</span>
-        <button class="btn btn-ghost btn-sm" onclick="backToSetup()">再测一轮（自动避开刚考词）</button>
+        <span class="pill pill-green" id="res-saved-pill">已自动保存到浏览器历史与生词账本</span>
+        <button class="btn btn-ghost btn-sm" onclick="backToSetup()">返回首页 / 再测一轮</button>
       </div>
-      <h1 style="margin-top:10px">本次大范围诊断报告</h1>
+      <h1 style="margin-top:10px" id="res-title">本次词汇诊断报告</h1>
 
-      <div class="stat-grid">
+      <div class="stat-grid" id="res-metrics-grid">
         <div class="stat-card">
           <div class="k">原形词估值（近似词条）</div>
           <div class="v" id="r-wf">—</div>
@@ -468,33 +541,35 @@
           <div class="s" id="r-cliff">断层起点：—</div>
         </div>
         <div class="stat-card">
-          <div class="k">作答准确率 &amp; 耗时</div>
+          <div class="k">准确率 &amp; 反应速度</div>
           <div class="v" style="color:var(--purple)" id="r-acc">—</div>
           <div class="s" id="r-counts">对 / 错 / 跳过</div>
         </div>
       </div>
 
-      <h2>各 1K 词频段净掌握率分布（绿色 ≥70% / 琥珀 40–69% / 红色 &lt;40%）</h2>
-      <div class="band-chart" id="r-chart"></div>
+      <div id="res-band-section">
+        <h2>各 1K 词频段净掌握率分布（绿色 ≥70% / 琥珀 40–69% / 红色 &lt;40%）</h2>
+        <div class="band-chart" id="r-chart"></div>
+      </div>
 
       <h2>一键复制摘要给 AI 分析</h2>
       <textarea class="copy-box" id="r-copy" readonly></textarea>
       <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <button class="btn btn-primary btn-sm" onclick="copyResultSummary()">复制本次报告摘要</button>
-        <button class="btn btn-ghost btn-sm" onclick="switchTab('history')">查看历史走势 &amp; 云同步</button>
+        <button class="btn btn-ghost btn-sm" onclick="switchTab('history')">查看走势折线 &amp; 错词回炉</button>
         <span id="r-toast" style="font-size:13px;color:var(--green)"></span>
       </div>
 
       <details open style="margin-top:18px">
-        <summary style="cursor:pointer;font-weight:700;color:var(--accent)" id="r-rev-title">本次错题与跳过词复盘</summary>
+        <summary style="cursor:pointer;font-weight:700;color:var(--accent)" id="r-rev-title">本次复盘清单</summary>
         <div style="overflow-x:auto">
           <table>
             <thead>
               <tr>
-                <th style="width:16%">单词 / 频段</th>
-                <th style="width:9%">状态</th>
+                <th style="width:18%">单词 / 频段</th>
+                <th style="width:10%">状态</th>
                 <th style="width:24%">中文核心义</th>
-                <th style="width:51%">英英释义</th>
+                <th style="width:48%">英英释义</th>
               </tr>
             </thead>
             <tbody id="r-rev-body"></tbody>
@@ -508,7 +583,7 @@
   <section id="tab-reading" class="hidden">
     <div class="panel">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-        <span class="pill">语境微阅读 · 点词查义可一键撤销</span>
+        <span class="pill">语境微阅读 · 点词查义 + 免费朗读 + 可撤销</span>
         <span class="save-indicator" id="read-save-status">● 点查与答题记录自动保存在浏览器</span>
       </div>
       <div class="article-list" id="article-list"></div>
@@ -516,12 +591,24 @@
     </div>
   </section>
 
-  <!-- TAB 3: HISTORY, LEDGER & SYNC -->
+  <!-- TAB 3: HISTORY, TREND CHART, DRILL & SYNC -->
   <section id="tab-history" class="hidden">
     <div class="panel">
-      <h1>历史测试走势 &amp; 累计生词账本</h1>
-      <div class="muted">你的所有记录默认保存在当前浏览器的 <code>localStorage</code>，纯隐私不上传公开仓库。支持随时导出 JSON 备份，或绑定自己的私有 GitHub Gist 在电脑与手机间同步。</div>
+      <h1>成长走势 &amp; 错词账本 &amp; 云同步</h1>
+      <div class="muted">所有个人记录仅保存在本机浏览器 <code>localStorage</code>（或你自己的私有 Gist），不上传任何公开仓库。</div>
 
+      <!-- Dual-Line Trend Chart -->
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:18px">
+        <h2 style="margin:0">📈 双曲线成长走势（词族估值 vs 每题平均耗时）</h2>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-ghost btn-sm" id="tr-all" onclick="setTrendFilter('all')">全部</button>
+          <button class="btn btn-ghost btn-sm" id="tr-en" onclick="setTrendFilter('en')">仅英英</button>
+          <button class="btn btn-ghost btn-sm" id="tr-zh" onclick="setTrendFilter('zh')">仅英中</button>
+        </div>
+      </div>
+      <div class="trend-wrap" id="trend-chart-box"></div>
+
+      <!-- Backup & Gist Sync -->
       <div class="sync-box">
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
           <div style="font-weight:700;font-size:14.5px">数据备份与跨设备同步</div>
@@ -531,28 +618,29 @@
               导入备份 JSON
               <input type="file" accept=".json,application/json" style="display:none" onchange="importBackupJson(event)" />
             </label>
-            <button class="btn btn-ghost btn-sm" onclick="toggleGistPanel()">☁️ 私有 GitHub Gist 同步设置</button>
+            <button class="btn btn-ghost btn-sm" onclick="toggleGistPanel()">☁️ 私有 Gist 云同步</button>
           </div>
         </div>
         <div id="backup-toast" class="muted" style="margin-top:8px;color:var(--green)"></div>
 
         <div id="gist-panel" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
           <div class="muted" style="margin-bottom:10px">
-            可选：填入一个仅勾选 <code>gist</code> 权限的 GitHub Personal Access Token（只保存在你本机浏览器，绝不写入代码），首次点击上传会自动创建一个<b>私有 Gist</b>，之后手机/电脑填同一 Token + Gist ID 即可一键同步。
+            拉取时<b>只需填 Gist ID（Token 可留空）</b>；如需双向回写上传，填入仅勾选 <code>gist</code> 权限的 GitHub Token 即可。
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:10px">
-            <input class="txt-in" type="password" id="gist-token" placeholder="GitHub Token (仅需 gist 权限)" />
-            <input class="txt-in" type="text" id="gist-id" placeholder="Gist ID（首次留空，自动创建私有 Gist）" />
+            <input class="txt-in" type="password" id="gist-token" placeholder="GitHub Token（拉取可留空，上传需 gist 权限）" />
+            <input class="txt-in" type="text" id="gist-id" placeholder="私有 Gist ID 或完整 Gist 链接" />
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
             <button class="btn btn-primary btn-sm" onclick="gistPush()">上传到私有 Gist</button>
             <button class="btn btn-ghost btn-sm" onclick="gistPull()">从私有 Gist 拉取合并</button>
+            <label class="chk-lbl"><input type="checkbox" id="gist-autosync" onchange="saveGistInputs()" /> 交卷后自动上传（需填 Token）</label>
             <span id="gist-status" class="muted"></span>
           </div>
         </div>
       </div>
 
-      <h2>历次词汇量测试记录</h2>
+      <h2>历次大范围测试记录</h2>
       <div style="overflow-x:auto">
         <table>
           <thead>
@@ -560,8 +648,8 @@
               <th>时间</th>
               <th>模式</th>
               <th>规模</th>
-              <th>原形词估值 (折算词族)</th>
-              <th>用时</th>
+              <th>原形词 (严格词族)</th>
+              <th>均速 / 总耗时</th>
               <th>对 / 错 / 跳</th>
             </tr>
           </thead>
@@ -569,21 +657,30 @@
         </table>
       </div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:24px">
+      <!-- Ledger + Review Drill + Anki TSV Export -->
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:26px">
         <h2 style="margin:0">累计错词 / 跳过 / 点查账本</h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn btn-ghost btn-sm" onclick="setLedgerFilter('all')">全部待强化词</button>
-          <button class="btn btn-ghost btn-sm" onclick="setLedgerFilter('10k')">仅看 ≤10K 急需词</button>
-          <button class="btn btn-primary btn-sm" onclick="copyLedgerForAI()">复制前 25 个重点词给 AI</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button class="btn btn-purple btn-sm" onclick="startReviewDrill('en')">🔥 账本回炉测（英英）</button>
+          <button class="btn btn-purple btn-sm" onclick="startReviewDrill('zh')">🔥 账本回炉测（英中）</button>
+          <button class="btn btn-primary btn-sm" onclick="exportAnkiTsv()">导出 Anki TSV</button>
+          <button class="btn btn-ghost btn-sm" onclick="copyLedgerForAI()">复制 Top 25 给 AI</button>
         </div>
       </div>
-      <div class="muted" id="ledger-toast" style="margin-top:6px;color:var(--green)"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
+        <button class="btn btn-ghost btn-sm" id="lf-active" onclick="setLedgerFilter('active')">待强化</button>
+        <button class="btn btn-ghost btn-sm" id="lf-10k" onclick="setLedgerFilter('10k')">仅 ≤10K 急需词</button>
+        <button class="btn btn-ghost btn-sm" id="lf-mastered" onclick="setLedgerFilter('mastered')">已攻克（回炉连对2次）</button>
+        <span class="muted" id="ledger-toast" style="color:var(--green)"></span>
+      </div>
       <div style="overflow-x:auto">
         <table>
           <thead>
             <tr>
+              <th style="width:28px"><input type="checkbox" id="chk-all-ledger" onchange="toggleAllLedger(this.checked)" title="全选当前前20项" /></th>
               <th>单词 / 频段</th>
               <th>错 / 跳 / 查</th>
+              <th>回炉连对</th>
               <th>中文义</th>
               <th>英英释义</th>
               <th>操作</th>
@@ -599,14 +696,18 @@
 
 <script>
 const STORAGE_KEY = "vocab_studio_state_v1";
+const DRAFT_KEY = "vocab_studio_draft_v1";
 const GIST_CFG_KEY = "vocab_studio_gist_cfg_v1";
+const PREF_KEY = "vocab_studio_prefs_v1";
 
 const PRESETS = {
-  60:  { maxBand: 15, perBand: 4 },
-  100: { maxBand: 20, perBand: 5 },
-  140: { maxBand: 14, perBand: 10 },
-  200: { maxBand: 20, perBand: 10 }
+  cat: { maxBand: 20, total: 60, isCat: true },
+  100: { maxBand: 20, perBand: 5, total: 100 },
+  140: { maxBand: 14, perBand: 10, total: 140 },
+  200: { maxBand: 20, perBand: 10, total: 200 }
 };
+
+const CAT_PROBE_BANDS = [1, 2, 4, 5, 7, 8, 9, 10, 11, 13, 14, 16, 17, 19, 20];
 
 const STOPWORDS = new Set([
   "a","an","the","of","to","in","on","at","by","for","with","from","or","and",
@@ -623,16 +724,20 @@ let byWord = {};
 let articlesData = [];
 
 let state = loadState();
+let prefs = loadPrefs();
 let selectedMode = "en";
-let selectedSize = 100;
+let selectedSize = "cat";
 let activeQuiz = null;
 let quizAnswers = {};
 let qIdx = 0;
 let quizStartTs = 0;
+let elapsedBeforeResume = 0;
 
 let currentArticleId = null;
 let customTextRaw = "";
-let ledgerFilter = "all";
+let ledgerFilter = "active";
+let trendFilter = "all";
+let selectedLedgerWords = new Set();
 
 function defaultState() {
   return { version: 1, history: [], reading_events: [], ledger: {} };
@@ -649,16 +754,45 @@ function loadState() {
       reading_events: Array.isArray(parsed.reading_events) ? parsed.reading_events : [],
       ledger: parsed.ledger && typeof parsed.ledger === "object" ? parsed.ledger : {}
     };
-  } catch {
-    return defaultState();
-  }
+  } catch { return defaultState(); }
 }
 
 function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+function loadPrefs() {
+  try { return JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); } catch { return {}; }
+}
+
+function toggleAutoSpeak(val) {
+  prefs.autoSpeak = !!val;
+  try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch {}
+  const c1 = document.getElementById("chk-autospeak");
+  const c2 = document.getElementById("chk-autospeak-run");
+  if (c1) c1.checked = prefs.autoSpeak;
+  if (c2) c2.checked = prefs.autoSpeak;
+}
+
+function speakWord(word) {
+  if (!word || typeof window === "undefined" || !("speechSynthesis" in window)) return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {
-    console.warn("localStorage save failed:", e);
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(word);
+    u.lang = "en-US";
+    u.rate = 0.94;
+    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+    const preferred = voices.find(v => /en-US/i.test(v.lang) && /Aria|Jenny|Google US|Natural|Samantha/i.test(v.name))
+      || voices.find(v => /en-US/i.test(v.lang))
+      || voices.find(v => /^en/i.test(v.lang));
+    if (preferred) u.voice = preferred;
+    window.speechSynthesis.speak(u);
+  } catch {}
+}
+
+function speakCurrentWord() {
+  if (activeQuiz && activeQuiz.questions[qIdx]) {
+    speakWord(activeQuiz.questions[qIdx].word);
   }
 }
 
@@ -668,7 +802,74 @@ function nowIso() {
   return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
+/* ===== DRAFT PERSISTENCE ===== */
+function saveDraft() {
+  if (!activeQuiz) return;
+  const elapsedNow = elapsedBeforeResume + Math.max(0, Math.round((Date.now() - quizStartTs) / 1000));
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({
+      savedAt: nowIso(),
+      activeQuiz,
+      quizAnswers,
+      qIdx,
+      elapsedSoFar: elapsedNow
+    }));
+  } catch {}
+}
+
+function clearDraft() {
+  try { localStorage.removeItem(DRAFT_KEY); } catch {}
+  document.getElementById("draft-banner")?.classList.add("hidden");
+}
+
+function checkDraftBanner() {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (!d?.activeQuiz?.questions?.length) return;
+    const answered = Object.keys(d.quizAnswers || {}).length;
+    const total = d.activeQuiz.isCat ? 60 : d.activeQuiz.questions.length;
+    const label = d.activeQuiz.isReviewDrill
+      ? "错词账本回炉测"
+      : (d.activeQuiz.isCat ? "智能自适应 CAT 60题" : `${total}题测验`);
+    document.getElementById("draft-info").textContent =
+      `${label}（${d.activeQuiz.mode === "en" ? "英英" : "英中"}）· 已答 ${answered} / ${total} 题 · 上次保存 ${String(d.savedAt||"").replace("T"," ")}`;
+    document.getElementById("draft-banner").classList.remove("hidden");
+  } catch {}
+}
+
+function resumeDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    if (!d?.activeQuiz) return;
+    activeQuiz = d.activeQuiz;
+    quizAnswers = d.quizAnswers || {};
+    qIdx = Math.min(d.qIdx || 0, activeQuiz.questions.length - 1);
+    elapsedBeforeResume = d.elapsedSoFar || 0;
+    quizStartTs = Date.now();
+    document.getElementById("draft-banner").classList.add("hidden");
+    document.getElementById("test-setup").classList.add("hidden");
+    document.getElementById("test-result").classList.add("hidden");
+    document.getElementById("test-running").classList.remove("hidden");
+    renderQuestion();
+  } catch { clearDraft(); }
+}
+
+function discardDraft() {
+  clearDraft();
+}
+
+function pauseAndExit() {
+  saveDraft();
+  document.getElementById("test-running").classList.add("hidden");
+  document.getElementById("test-setup").classList.remove("hidden");
+  checkDraftBanner();
+}
+
+/* ===== BOOT ===== */
 async function boot() {
+  toggleAutoSpeak(!!prefs.autoSpeak);
   try {
     const [bRes, aRes] = await Promise.all([
       fetch("./data/vocab_bank_1k_20k.json"),
@@ -691,6 +892,7 @@ async function boot() {
     const btn = document.getElementById("btn-start-quiz");
     btn.disabled = false;
     btn.textContent = "开始随机组卷测试";
+    checkDraftBanner();
   } catch (e) {
     document.getElementById("bank-pill").textContent = "词库加载失败：" + e.message;
   }
@@ -699,7 +901,7 @@ async function boot() {
 
 function updateOverviewPill() {
   document.getElementById("bank-pill").textContent =
-    `词库已就绪：${bankWords.length.toLocaleString()} 词（1K–20K）· 已记录 ${state.history.length} 次测验`;
+    `精洗词库已就绪：${bankWords.length.toLocaleString()} 词（1K–20K）· 已记录 ${state.history.length} 次测验`;
 }
 
 function switchTab(name) {
@@ -720,9 +922,9 @@ function pickMode(m) {
 }
 
 function pickSize(sz) {
-  selectedSize = sz;
+  selectedSize = sz === "cat" ? "cat" : Number(sz);
   document.querySelectorAll("#size-grid .mode-card").forEach(el => {
-    el.classList.toggle("selected", Number(el.dataset.size) === sz);
+    el.classList.toggle("selected", String(el.dataset.size) === String(selectedSize));
   });
 }
 
@@ -735,9 +937,7 @@ function shuffle(arr) {
   return a;
 }
 
-function sampleN(arr, n) {
-  return shuffle(arr).slice(0, n);
-}
+function sampleN(arr, n) { return shuffle(arr).slice(0, n); }
 
 function contentTokensEn(s) {
   const m = String(s || "").toLowerCase().match(/[a-z]{3,}/g) || [];
@@ -752,11 +952,7 @@ function zhBigrams(s) {
   return out;
 }
 
-function setOverlap(a, b) {
-  let c = 0;
-  for (const x of a) if (b.has(x)) c++;
-  return c;
-}
+function setOverlap(a, b) { let c = 0; for (const x of a) if (b.has(x)) c++; return c; }
 
 function pickDistractors(target, mode) {
   const tEn = contentTokensEn(target.en);
@@ -764,9 +960,7 @@ function pickDistractors(target, mode) {
   let pool = [];
   for (const db of [0, -1, 1, -2, 2]) {
     const b = target.b + db;
-    if (b >= 1 && b <= 20 && byBandPos[b + "|" + target.p]) {
-      pool = pool.concat(byBandPos[b + "|" + target.p]);
-    }
+    if (b >= 1 && b <= 20 && byBandPos[b + "|" + target.p]) pool = pool.concat(byBandPos[b + "|" + target.p]);
   }
   if (pool.length < 25) pool = byPos[target.p] || bankWords;
 
@@ -799,48 +993,165 @@ function pickDistractors(target, mode) {
   return chosen;
 }
 
-function startQuiz() {
-  const cfg = PRESETS[selectedSize] || PRESETS[100];
+function buildQuestionObj(item, mode, phase = "") {
+  const dists = pickDistractors(item, mode);
+  const correct = mode === "en" ? item.en : item.zh;
+  const opts = shuffle([correct, ...dists.map(d => mode === "en" ? d.en : d.zh)]);
+  return {
+    qid: "q_" + item.w,
+    word: item.w,
+    pos: item.p,
+    ipa: item.ipa,
+    band: item.b,
+    frq: item.frq,
+    en: item.en,
+    zh: item.zh,
+    correct,
+    options: opts,
+    phase
+  };
+}
+
+function recentAvoidSet() {
   const avoid = new Set();
   state.history.slice(-3).forEach(h => (h.all_words || []).forEach(w => avoid.add(w)));
+  return avoid;
+}
 
-  const questions = [];
-  for (let b = 1; b <= cfg.maxBand; b++) {
-    const pool = byBand[b] || [];
-    const fresh = pool.filter(x => !avoid.has(x.w));
-    const src = fresh.length >= cfg.perBand ? fresh : pool;
-    const picked = sampleN(src, cfg.perBand);
-    for (const item of picked) {
-      const dists = pickDistractors(item, selectedMode);
-      const correct = selectedMode === "en" ? item.en : item.zh;
-      const opts = shuffle([correct, ...dists.map(d => selectedMode === "en" ? d.en : d.zh)]);
-      questions.push({
-        qid: "q_" + item.w,
-        word: item.w,
-        pos: item.p,
-        ipa: item.ipa,
-        band: item.b,
-        frq: item.frq,
-        en: item.en,
-        zh: item.zh,
-        correct,
-        options: opts
-      });
+function pickFromBand(b, n, usedSet, avoidSet) {
+  const pool = (byBand[b] || []).filter(x => !usedSet.has(x.w));
+  const fresh = pool.filter(x => !avoidSet.has(x.w));
+  const src = fresh.length >= n ? fresh : pool;
+  const picked = sampleN(src, n);
+  picked.forEach(x => usedSet.add(x.w));
+  return picked;
+}
+
+function startQuiz() {
+  clearDraft();
+  const avoid = recentAvoidSet();
+  const used = new Set();
+  const isCat = selectedSize === "cat";
+
+  if (isCat) {
+    // Stage 1: 15 probe questions spanning 1K..20K
+    const probes = [];
+    for (const b of CAT_PROBE_BANDS) {
+      const picked = pickFromBand(b, 1, used, avoid);
+      picked.forEach(item => probes.push(buildQuestionObj(item, selectedMode, "probe")));
     }
+    activeQuiz = {
+      quiz_id: "cat_" + Math.random().toString(16).slice(2, 12),
+      mode: selectedMode,
+      size: 60,
+      max_band: 20,
+      isCat: true,
+      catExpanded: false,
+      catCenter: null,
+      isReviewDrill: false,
+      questions: shuffle(probes)
+    };
+  } else {
+    const cfg = PRESETS[selectedSize] || PRESETS[100];
+    const questions = [];
+    for (let b = 1; b <= cfg.maxBand; b++) {
+      const picked = pickFromBand(b, cfg.perBand, used, avoid);
+      picked.forEach(item => questions.push(buildQuestionObj(item, selectedMode)));
+    }
+    activeQuiz = {
+      quiz_id: Math.random().toString(16).slice(2, 14),
+      mode: selectedMode,
+      size: cfg.total,
+      max_band: cfg.maxBand,
+      isCat: false,
+      isReviewDrill: false,
+      questions: shuffle(questions)
+    };
   }
 
+  quizAnswers = {};
+  qIdx = 0;
+  elapsedBeforeResume = 0;
+  quizStartTs = Date.now();
+  saveDraft();
+
+  document.getElementById("test-setup").classList.add("hidden");
+  document.getElementById("test-result").classList.add("hidden");
+  document.getElementById("test-running").classList.remove("hidden");
+  renderQuestion();
+}
+
+function expandCatStage2() {
+  if (!activeQuiz || !activeQuiz.isCat || activeQuiz.catExpanded) return;
+  // Estimate rough center band from the 15 probes
+  let score = 0;
+  for (const q of activeQuiz.questions) {
+    const ch = quizAnswers[q.qid] ?? "__SKIP__";
+    if (ch === q.correct) score += 1;
+    else if (ch !== "__SKIP__") score -= 1 / 3;
+  }
+  const roughEstBand = Math.round(Math.max(0, score) / activeQuiz.questions.length * 20);
+  const center = Math.max(4, Math.min(15, roughEstBand));
+  activeQuiz.catCenter = center;
+  activeQuiz.catExpanded = true;
+
+  const avoid = recentAvoidSet();
+  const used = new Set(activeQuiz.questions.map(q => q.word));
+  const stage2 = [];
+
+  // 1) Guarantee remaining 5 bands not in CAT_PROBE_BANDS each get at least 1 question
+  const missingBands = [3, 6, 12, 15, 18];
+  for (const b of missingBands) {
+    pickFromBand(b, 1, used, avoid).forEach(it => stage2.push(buildQuestionObj(it, activeQuiz.mode, "focus")));
+  }
+  // 2) Focus 32 questions on [center - 4, center + 3] (8 bands x 4 questions)
+  const focusBands = [];
+  for (let b = Math.max(1, center - 4); b <= Math.min(20, center + 3); b++) focusBands.push(b);
+  let remaining = 45 - stage2.length; // 40 left
+  const perFocus = Math.floor(32 / focusBands.length); // ~4 each
+  for (const b of focusBands) {
+    pickFromBand(b, perFocus, used, avoid).forEach(it => stage2.push(buildQuestionObj(it, activeQuiz.mode, "focus")));
+  }
+  // 3) Fill remaining ~8 questions in immediate cliff [center - 1 .. center + 2]
+  remaining = 45 - stage2.length;
+  const tightBands = [];
+  for (let b = Math.max(1, center - 1); b <= Math.min(20, center + 2); b++) tightBands.push(b);
+  let idx = 0;
+  while (stage2.length < 45 && idx < 40) {
+    const b = tightBands[idx % tightBands.length];
+    const p = pickFromBand(b, 1, used, avoid);
+    if (p.length) stage2.push(buildQuestionObj(p[0], activeQuiz.mode, "focus"));
+    idx++;
+  }
+
+  activeQuiz.questions = activeQuiz.questions.concat(shuffle(stage2));
+}
+
+function startReviewDrill(mode) {
+  const candidates = getFilteredLedger("active").filter(w => byWord[w.word]);
+  if (!candidates.length) {
+    document.getElementById("ledger-toast").textContent = "目前待强化账本里没有可回炉的词库单词！";
+    return;
+  }
+  clearDraft();
+  const picked = candidates.slice(0, 20).map(w => byWord[w.word]);
+  const questions = shuffle(picked.map(it => buildQuestionObj(it, mode, "drill")));
   activeQuiz = {
-    quiz_id: Math.random().toString(16).slice(2, 14),
-    mode: selectedMode,
-    size: selectedSize,
-    max_band: cfg.maxBand,
-    per_band: cfg.perBand,
-    questions: shuffle(questions)
+    quiz_id: "drill_" + Math.random().toString(16).slice(2, 10),
+    mode,
+    size: questions.length,
+    max_band: 20,
+    isCat: false,
+    isReviewDrill: true,
+    questions
   };
   quizAnswers = {};
   qIdx = 0;
+  elapsedBeforeResume = 0;
   quizStartTs = Date.now();
+  saveDraft();
 
+  switchTab("test");
   document.getElementById("test-setup").classList.add("hidden");
   document.getElementById("test-result").classList.add("hidden");
   document.getElementById("test-running").classList.remove("hidden");
@@ -852,19 +1163,36 @@ function backToSetup() {
   document.getElementById("test-running").classList.add("hidden");
   document.getElementById("test-setup").classList.remove("hidden");
   updateOverviewPill();
+  checkDraftBanner();
 }
 
 function renderQuestion() {
   const q = activeQuiz.questions[qIdx];
-  const total = activeQuiz.questions.length;
-  const modeLabel = activeQuiz.mode === "en" ? "英英释义（母语模式）" : "英中释义模式";
-  document.getElementById("run-badge").textContent = `${modeLabel} · ${total} 题（1K–${activeQuiz.max_band}K）`;
+  const total = activeQuiz.isCat ? 60 : activeQuiz.questions.length;
+  const modeLabel = activeQuiz.mode === "en" ? "英英模式" : "英中模式";
+  const prefix = activeQuiz.isReviewDrill
+    ? "🔥 账本错词回炉"
+    : (activeQuiz.isCat ? "⚡ CAT 自适应" : `全频段 1K–${activeQuiz.max_band}K`);
+  document.getElementById("run-badge").textContent = `${prefix} · ${modeLabel} · ${total} 题`;
   document.getElementById("run-progress").textContent = `${qIdx + 1} / ${total}`;
   document.getElementById("run-bar").style.width = `${(qIdx / total) * 100}%`;
 
   document.getElementById("q-word").textContent = q.word;
   document.getElementById("q-pos").textContent = q.pos;
   document.getElementById("q-ipa").textContent = q.ipa || "";
+
+  const ph = document.getElementById("q-phase-hint");
+  if (activeQuiz.isCat) {
+    ph.classList.remove("hidden");
+    ph.textContent = qIdx < 15
+      ? "阶段1 · 全谱探针"
+      : `阶段2 · 聚焦 ${Math.max(1, activeQuiz.catCenter - 3)}K–${Math.min(20, activeQuiz.catCenter + 4)}K 边界`;
+  } else if (activeQuiz.isReviewDrill) {
+    ph.classList.remove("hidden");
+    ph.textContent = `原频段 ${q.band}K · 连对2次即毕业`;
+  } else {
+    ph.classList.add("hidden");
+  }
 
   const prev = quizAnswers[q.qid];
   const optsEl = document.getElementById("q-opts");
@@ -884,13 +1212,21 @@ function renderQuestion() {
   optsEl.appendChild(skip);
 
   document.getElementById("btn-prev").disabled = qIdx === 0;
+  if (prefs.autoSpeak) speakWord(q.word);
 }
 
 function chooseAnswer(val) {
   const q = activeQuiz.questions[qIdx];
   quizAnswers[q.qid] = val;
+
+  // Trigger CAT stage-2 expansion right after question #15
+  if (activeQuiz.isCat && !activeQuiz.catExpanded && qIdx === 14) {
+    expandCatStage2();
+  }
+
   if (qIdx + 1 < activeQuiz.questions.length) {
     qIdx++;
+    saveDraft();
     renderQuestion();
   } else {
     finishQuiz();
@@ -898,7 +1234,11 @@ function chooseAnswer(val) {
 }
 
 function prevQuestion() {
-  if (qIdx > 0) { qIdx--; renderQuestion(); }
+  if (qIdx > 0) {
+    qIdx--;
+    saveDraft();
+    renderQuestion();
+  }
 }
 
 document.addEventListener("keydown", (e) => {
@@ -906,6 +1246,7 @@ document.addEventListener("keydown", (e) => {
   const q = activeQuiz.questions[qIdx];
   if (e.key >= "1" && e.key <= "4") { e.preventDefault(); chooseAnswer(q.options[Number(e.key) - 1]); }
   else if (e.key === "0" || e.code === "Space") { e.preventDefault(); chooseAnswer("__SKIP__"); }
+  else if (e.key === "r" || e.key === "R") { e.preventDefault(); speakCurrentWord(); }
   else if (e.key === "ArrowLeft" || e.key === "Backspace") { e.preventDefault(); prevQuestion(); }
 });
 
@@ -927,29 +1268,50 @@ function mergeLedgerEvent(word, kind, delta, meta = {}) {
       test_skip: 0,
       reading_lookup: 0,
       reading_unclicked: 0,
+      review_streak: 0,
+      mastered: false,
       last_seen: now,
       sources: []
     };
     state.ledger[word] = rec;
   }
-  rec[kind] = Math.max(0, (rec[kind] || 0) + delta);
-  rec.last_seen = now;
-  if (meta.source && delta > 0 && !rec.sources.includes(meta.source)) {
-    rec.sources.push(meta.source);
+  if (kind === "drill_pass") {
+    rec.test_correct = (rec.test_correct || 0) + 1;
+    rec.review_streak = (rec.review_streak || 0) + 1;
+    if (rec.review_streak >= 2) rec.mastered = true;
+  } else if (kind === "drill_fail") {
+    rec.test_wrong = (rec.test_wrong || 0) + 1;
+    rec.review_streak = 0;
+    rec.mastered = false;
+  } else {
+    rec[kind] = Math.max(0, (rec[kind] || 0) + delta);
+    if ((kind === "test_wrong" || kind === "test_skip" || kind === "reading_lookup") && delta > 0) {
+      rec.mastered = false;
+      rec.review_streak = 0;
+    }
   }
+  rec.last_seen = now;
+  if (meta.source && delta > 0 && !rec.sources.includes(meta.source)) rec.sources.push(meta.source);
   const totalCnt = (rec.test_correct||0) + (rec.test_wrong||0) + (rec.test_skip||0) + (rec.reading_lookup||0) + (rec.reading_unclicked||0);
   if (totalCnt === 0) delete state.ledger[word];
 }
 
 function finishQuiz() {
-  const elapsed = Math.max(1, Math.round((Date.now() - quizStartTs) / 1000));
+  const elapsed = elapsedBeforeResume + Math.max(1, Math.round((Date.now() - quizStartTs) / 1000));
+  clearDraft();
+
+  if (activeQuiz.isReviewDrill) {
+    finishReviewDrill(elapsed);
+    return;
+  }
+
   const maxBand = activeQuiz.max_band;
   const bc = {};
   for (let b = 1; b <= maxBand; b++) bc[b] = { c: 0, w: 0, s: 0, n: 0 };
 
   const reviewItems = [];
   const allWords = [];
-  const srcTag = `test:${activeQuiz.mode}:${activeQuiz.size}`;
+  const srcTag = activeQuiz.isCat ? `cat:${activeQuiz.mode}:60` : `test:${activeQuiz.mode}:${activeQuiz.size}`;
 
   for (const q of activeQuiz.questions) {
     bc[q.band].n++;
@@ -978,8 +1340,12 @@ function finishQuiz() {
     totalEst += 1000 * net;
     const pEff = Math.min(0.95, Math.max(0.05, net));
     varSum += 1000 * 1000 * (pEff * (1 - pEff) / n);
-    if (!cliff && net < 0.7) cliff = `${b}K`;
-    bands.push({ band: b, label: `${b}K`, n, c: x.c, w: x.w, s: x.s, net_pct: Math.round(net * 100) });
+    if (!cliff && x.n >= 2 && net < 0.7) cliff = `${b}K`;
+    bands.push({ band: b, label: `${b}K`, n: x.n, c: x.c, w: x.w, s: x.s, net_pct: Math.round(net * 100) });
+  }
+  if (!cliff) {
+    const firstDrop = bands.find(b => b.net_pct < 70);
+    cliff = firstDrop ? firstDrop.label : `>${maxBand}K（全段≥70%）`;
   }
 
   const estWf = Math.round(totalEst / 50) * 50;
@@ -1005,7 +1371,9 @@ function finishQuiz() {
     quiz_id: activeQuiz.quiz_id,
     timestamp: nowIso(),
     mode: activeQuiz.mode,
-    size: activeQuiz.size,
+    size: activeQuiz.questions.length,
+    is_cat: !!activeQuiz.isCat,
+    cat_center: activeQuiz.catCenter || null,
     max_band: maxBand,
     elapsed_sec: elapsed,
     est_wf: estWf,
@@ -1013,7 +1381,7 @@ function finishQuiz() {
     ci_high: ciHigh,
     strict_family: strictFamily,
     cefr,
-    cliff_band: cliff || `>${maxBand}K（全段≥70%）`,
+    cliff_band: cliff,
     totals,
     bands,
     missed_words: reviewItems.map(x => ({ word: x.word, band: x.band, status: x.status, zh: x.zh, en: x.en })),
@@ -1022,12 +1390,72 @@ function finishQuiz() {
 
   state.history.push(rec);
   saveState();
+  maybeAutoGistSync();
   renderQuizResult(rec, reviewItems);
+}
+
+function finishReviewDrill(elapsed) {
+  let c = 0, w = 0, s = 0, graduated = 0;
+  const reviewItems = [];
+  for (const q of activeQuiz.questions) {
+    const ch = quizAnswers[q.qid] ?? "__SKIP__";
+    if (ch === q.correct) {
+      c++;
+      const wasMastered = !!state.ledger[q.word]?.mastered;
+      mergeLedgerEvent(q.word, "drill_pass", 1, { source: "drill" });
+      if (!wasMastered && state.ledger[q.word]?.mastered) graduated++;
+      reviewItems.push({ ...q, status: "correct" });
+    } else if (ch === "__SKIP__") {
+      s++;
+      mergeLedgerEvent(q.word, "drill_fail", 1, { source: "drill" });
+      reviewItems.push({ ...q, status: "skip" });
+    } else {
+      w++;
+      mergeLedgerEvent(q.word, "drill_fail", 1, { source: "drill" });
+      reviewItems.push({ ...q, status: "wrong" });
+    }
+  }
+  saveState();
+  maybeAutoGistSync();
+
+  document.getElementById("test-running").classList.add("hidden");
+  document.getElementById("test-result").classList.remove("hidden");
+  document.getElementById("res-title").textContent = "🔥 账本错词回炉完成";
+  document.getElementById("res-band-section").classList.add("hidden");
+  document.getElementById("r-wf").textContent = `${c} / ${activeQuiz.questions.length}`;
+  document.getElementById("r-ci").textContent = `本轮答对 ${c} · 错 ${w} · 跳 ${s}`;
+  document.getElementById("r-family").textContent = `${graduated} 词`;
+  document.getElementById("r-cefr").textContent = `${Math.round((c / Math.max(1, activeQuiz.questions.length)) * 100)}%`;
+  document.getElementById("r-cliff").textContent = "本轮正确率（连对2次自动毕业）";
+  document.getElementById("r-acc").textContent = `${(elapsed / Math.max(1, activeQuiz.questions.length)).toFixed(1)}s/题`;
+  document.getElementById("r-counts").textContent = `总用时 ${Math.floor(elapsed/60)}m${elapsed%60}s`;
+  document.getElementById("r-copy").value =
+    `【账本回炉测】${nowIso()}｜${activeQuiz.mode === "en" ? "英英" : "英中"}｜${activeQuiz.questions.length}题｜对${c}/错${w}/跳${s}｜新攻克毕业 ${graduated} 词`;
+
+  document.getElementById("r-rev-title").textContent = `本轮回炉明细（共 ${reviewItems.length} 词）`;
+  const tbody = document.getElementById("r-rev-body");
+  tbody.innerHTML = "";
+  reviewItems.forEach(item => {
+    const streak = state.ledger[item.word]?.review_streak || 0;
+    const st = item.status === "correct"
+      ? `<span class="t-ok">答对 (${streak}/2)</span>`
+      : (item.status === "wrong" ? `<span class="t-wrong">选错</span>` : `<span class="t-skip">跳过</span>`);
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><b>${escapeHtml(item.word)}</b> <button class="speak-btn" style="padding:1px 6px;font-size:11px" onclick="speakWord('${escapeHtml(item.word)}')">🔊</button><br><span class="muted">${item.band}K</span></td>
+      <td>${st}</td>
+      <td>${escapeHtml(item.zh)}</td>
+      <td style="color:#cbd5e1">${escapeHtml(item.en)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
 }
 
 function renderQuizResult(rec, reviewItems) {
   document.getElementById("test-running").classList.add("hidden");
   document.getElementById("test-result").classList.remove("hidden");
+  document.getElementById("res-title").textContent = rec.is_cat ? "⚡ 自适应 CAT 诊断报告" : "本次大范围诊断报告";
+  document.getElementById("res-band-section").classList.remove("hidden");
 
   document.getElementById("r-wf").textContent = rec.est_wf.toLocaleString();
   document.getElementById("r-ci").textContent = `95% 区间：${rec.ci_low.toLocaleString()} – ${rec.ci_high.toLocaleString()} (1K–${rec.max_band}K)`;
@@ -1039,8 +1467,9 @@ function renderQuizResult(rec, reviewItems) {
   const t = rec.totals;
   const ans = t.correct + t.wrong;
   const acc = ans ? Math.round((t.correct / ans) * 100) : 0;
-  document.getElementById("r-acc").textContent = `${acc}% · ${Math.floor(rec.elapsed_sec/60)}m${rec.elapsed_sec%60}s`;
-  document.getElementById("r-counts").textContent = `对 ${t.correct} / 错 ${t.wrong} / 跳过 ${t.skip}`;
+  const spq = (rec.elapsed_sec / Math.max(1, rec.size)).toFixed(1);
+  document.getElementById("r-acc").textContent = `${acc}% · ${spq}s/题`;
+  document.getElementById("r-counts").textContent = `对 ${t.correct} / 错 ${t.wrong} / 跳 ${t.skip} (${Math.floor(rec.elapsed_sec/60)}m${rec.elapsed_sec%60}s)`;
 
   const chart = document.getElementById("r-chart");
   chart.innerHTML = "";
@@ -1049,7 +1478,7 @@ function renderQuizResult(rec, reviewItems) {
     const color = b.net_pct >= 70 ? "var(--green)" : b.net_pct >= 40 ? "var(--amber)" : "var(--red)";
     const col = document.createElement("div");
     col.className = "bcol";
-    col.title = `${b.label}: 净掌握 ${b.net_pct}% (对${b.c}/错${b.w}/跳${b.s})`;
+    col.title = `${b.label} (抽${b.n}题): 净掌握 ${b.net_pct}% (对${b.c}/错${b.w}/跳${b.s})`;
     col.innerHTML = `
       <div class="bcol-pct">${b.net_pct}%</div>
       <div class="bcol-bar-wrap"><div class="bcol-bar" style="height:${b.net_pct}%;background:${color}"></div></div>
@@ -1058,12 +1487,12 @@ function renderQuizResult(rec, reviewItems) {
     chart.appendChild(col);
   });
 
-  const modeName = rec.mode === "en" ? "英英释义(Monolingual)" : "英中释义(Bilingual)";
-  const bandStr = rec.bands.map(b => `${b.label}:${b.net_pct}%`).join(" | ");
+  const modeName = (rec.is_cat ? "CAT自适应·" : "") + (rec.mode === "en" ? "英英(Monolingual)" : "英中(Bilingual)");
+  const bandStr = rec.bands.map(b => `${b.label}:${b.net_pct}%(${b.c}/${b.n})`).join(" | ");
   const keyMissed = reviewItems.filter(x => x.band <= 10).map(x => `${x.word}(${x.band}K,${x.status==="wrong"?"错":"跳"})`).join(", ");
   document.getElementById("r-copy").value = [
-    `【在线词汇诊断】${rec.timestamp}｜${modeName}｜${rec.size}题(1K–${rec.max_band}K)｜用时 ${Math.floor(rec.elapsed_sec/60)}分${rec.elapsed_sec%60}秒`,
-    `- 原形词估值：${rec.est_wf}（95%区间 ${rec.ci_low}–${rec.ci_high}，折算严格词族 ~${sf}，CEFR ${rec.cefr}）`,
+    `【在线词汇诊断】${rec.timestamp}｜${modeName}｜${rec.size}题(1K–${rec.max_band}K)｜均速 ${spq}秒/题 (总${Math.floor(rec.elapsed_sec/60)}分${rec.elapsed_sec%60}秒)`,
+    `- 原形词估值：${rec.est_wf}（95%区间 ${rec.ci_low}–${rec.ci_high}，严格词族 ~${sf}，CEFR ${rec.cefr}）`,
     `- 答题分布：对 ${t.correct} / 错 ${t.wrong} / 跳 ${t.skip}（准确率 ${acc}%），断层起点 ${rec.cliff_band}`,
     `- 各频段：${bandStr}`,
     `- ≤10K 未过词：${keyMissed || "无"}`
@@ -1076,7 +1505,7 @@ function renderQuizResult(rec, reviewItems) {
     const st = item.status === "wrong" ? `<span class="t-wrong">选错</span>` : `<span class="t-skip">跳过</span>`;
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td><b>${escapeHtml(item.word)}</b> <span class="muted">${item.pos}</span><br><span class="muted">${item.band}K (#${item.frq})</span></td>
+      <td><b>${escapeHtml(item.word)}</b> <button class="speak-btn" style="padding:1px 6px;font-size:11px" onclick="speakWord('${escapeHtml(item.word)}')">🔊</button><br><span class="muted">${item.pos} · ${item.band}K (#${item.frq})</span></td>
       <td>${st}</td>
       <td>${escapeHtml(item.zh)}</td>
       <td style="color:#cbd5e1">${escapeHtml(item.en)}</td>
@@ -1092,7 +1521,7 @@ function copyResultSummary() {
   document.getElementById("r-toast").textContent = "已复制！直接发给 AI 分析即可";
 }
 
-/* ===== READING TAB (Built-in + Free Paste Reader) ===== */
+/* ===== READING TAB ===== */
 function getArticleUserState(artId) {
   const lookups = {};
   const quizAnswers = {};
@@ -1124,7 +1553,7 @@ function renderReadingTab() {
 
   const customBtn = document.createElement("button");
   customBtn.className = "art-chip" + (currentArticleId === "__CUSTOM__" ? " active" : "");
-  customBtn.innerHTML = `<div style="font-weight:700">✨ 自由粘贴任意英文文章</div><div class="muted" style="font-size:12px">支持 10,362 词离线点查进账本</div>`;
+  customBtn.innerHTML = `<div style="font-weight:700">✨ 自由粘贴任意英文文章</div><div class="muted" style="font-size:12px">离线点词查义 + 发音 + 记账本</div>`;
   customBtn.onclick = () => { currentArticleId = "__CUSTOM__"; renderReadingTab(); };
   listEl.appendChild(customBtn);
 
@@ -1160,7 +1589,7 @@ function renderBuiltInArticle(art) {
         <span class="pill pill-purple">${escapeHtml(art.subtitle)}</span>
       </div>
       <h1 style="margin-top:4px">${escapeHtml(art.title)}</h1>
-      <div class="muted" style="margin-bottom:14px">直接裸读英文；点虚线词看本句工程义并记入账本，手滑可点释义卡右上角「取消标记（移出账本）」。</div>
+      <div class="muted" style="margin-bottom:14px">直接裸读英文；点虚线词看本句工程义与发音，手滑可点释义卡右上角「取消标记（移出账本）」。</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
         <button class="btn btn-ghost btn-sm" id="btn-art-zh" onclick="toggleArtZh()">显示逐段参考译文</button>
         <button class="btn btn-primary btn-sm" onclick="markArticleComplete('${art.id}')">标记读完（登记未点查=已激活）</button>
@@ -1185,7 +1614,7 @@ function renderBuiltInArticle(art) {
       insp.classList.remove("hidden");
       insp.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <div><b style="font-size:19px">${escapeHtml(kw)}</b> <span class="muted" style="margin-left:8px">${escapeHtml(g.ipa||"")}</span> <span class="pill" style="margin-left:6px">${escapeHtml(g.src_label||"")}</span></div>
+          <div><b style="font-size:19px">${escapeHtml(kw)}</b> <button class="speak-btn" onclick="speakWord('${escapeHtml(kw)}')">🔊</button> <span class="muted" style="margin-left:6px">${escapeHtml(g.ipa||"")}</span> <span class="pill" style="margin-left:6px">${escapeHtml(g.src_label||"")}</span></div>
           <div style="display:flex;gap:8px">
             <button class="btn btn-ghost btn-sm" style="border-color:var(--amber);color:var(--amber)" id="btn-unlookup">取消标记（移出账本）</button>
             <button class="btn btn-ghost btn-sm" onclick="document.getElementById('art-inspector').classList.add('hidden')">关闭</button>
@@ -1260,6 +1689,7 @@ function markArticleComplete(artId) {
   state.reading_events.push({ timestamp: nowIso(), article_id: artId, event_type: "complete", clicked_words: clicked, unclicked_words: unclicked });
   unclicked.forEach(w => mergeLedgerEvent(w, "reading_unclicked", 1, { source: "reading:" + artId }));
   saveState();
+  maybeAutoGistSync();
   document.getElementById("read-save-status").textContent = `● 已完成登记！未查即懂 ${unclicked.length} 词，点查待复现 ${clicked.length} 词`;
   renderReadingTab();
 }
@@ -1281,8 +1711,8 @@ function lookupLemma(rawWord) {
 function renderCustomPasteReader() {
   const stage = document.getElementById("article-stage");
   stage.innerHTML = `
-    <h1>自由粘贴任意英文文章（离线点词查义）</h1>
-    <div class="muted" style="margin-bottom:10px">把你在推特、Unity 文档或博客看到的英文粘贴进来，点击「生成可点查正文」，任意单词一点即弹英英+中文释义并可进/出生词账本。</div>
+    <h1>自由粘贴任意英文文章（离线点查 + 发音）</h1>
+    <div class="muted" style="margin-bottom:10px">贴入任意推文、Unity 文档或博客段落，点击「生成可点查正文」，任意单词一点即听美音、看英英+中文释义并可进/出账本。</div>
     <textarea class="paste-box" id="custom-input" placeholder="Paste any English text here...">${escapeHtml(customTextRaw)}</textarea>
     <div style="margin:10px 0 18px"><button class="btn btn-primary btn-sm" onclick="parseCustomText()">生成可点查正文</button></div>
     <div class="article-body" id="custom-output"></div>
@@ -1321,7 +1751,7 @@ function parseCustomText() {
       insp.classList.remove("hidden");
       insp.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <div><b style="font-size:19px">${escapeHtml(item.w)}</b> <span class="muted" style="margin-left:6px">${item.p} ${escapeHtml(item.ipa||"")}</span> <span class="pill" style="margin-left:6px">${item.b}K (#${item.frq})</span></div>
+          <div><b style="font-size:19px">${escapeHtml(item.w)}</b> <button class="speak-btn" onclick="speakWord('${escapeHtml(item.w)}')">🔊</button> <span class="muted" style="margin-left:6px">${item.p} ${escapeHtml(item.ipa||"")}</span> <span class="pill" style="margin-left:6px">${item.b}K (#${item.frq})</span></div>
           <div style="display:flex;gap:8px">
             <button class="btn btn-ghost btn-sm" style="border-color:var(--amber);color:var(--amber)" id="btn-c-un">取消标记（移出账本）</button>
             <button class="btn btn-ghost btn-sm" onclick="document.getElementById('custom-inspector').classList.add('hidden')">关闭</button>
@@ -1340,23 +1770,92 @@ function parseCustomText() {
   });
 }
 
-/* ===== HISTORY, LEDGER & BACKUP / GIST SYNC ===== */
+/* ===== TREND CHART (Dual-Axis SVG) ===== */
+function setTrendFilter(f) {
+  trendFilter = f;
+  renderTrendChart();
+}
+
+function renderTrendChart() {
+  ["all", "en", "zh"].forEach(k => {
+    const b = document.getElementById("tr-" + k);
+    if (b) b.style.borderColor = trendFilter === k ? "var(--accent)" : "var(--border)";
+  });
+  const box = document.getElementById("trend-chart-box");
+  const pts = state.history.filter(h => trendFilter === "all" || h.mode === trendFilter);
+  if (!pts.length) {
+    box.innerHTML = `<div class="muted" style="text-align:center;padding:24px 0">暂无对应模式的测试数据，完成 1 次测验后自动绘制成长曲线。</div>`;
+    return;
+  }
+
+  const W = 720, H = 200, PL = 52, PR = 48, PT = 22, PB = 34;
+  const plotW = W - PL - PR, plotH = H - PT - PB;
+  const famVals = pts.map(p => p.strict_family || Math.round((p.est_wf || 0) * 0.8));
+  const spdVals = pts.map(p => +(Math.max(0.5, (p.elapsed_sec || 60) / Math.max(1, p.size || 100))).toFixed(1));
+
+  const maxFam = Math.max(14000, Math.ceil(Math.max(...famVals) / 2000) * 2000);
+  const maxSpd = Math.max(12, Math.ceil(Math.max(...spdVals) / 2) * 2);
+
+  const xOf = i => pts.length === 1 ? PL + plotW / 2 : PL + (i / (pts.length - 1)) * plotW;
+  const yFam = v => PT + plotH - (v / maxFam) * plotH;
+  const ySpd = v => PT + plotH - (v / maxSpd) * plotH;
+
+  const famPath = pts.map((_, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${yFam(famVals[i]).toFixed(1)}`).join(" ");
+  const spdPath = pts.map((_, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${ySpd(spdVals[i]).toFixed(1)}`).join(" ");
+
+  let grid = "";
+  for (let g = 0; g <= 4; g++) {
+    const y = PT + (g / 4) * plotH;
+    const fVal = Math.round(maxFam * (1 - g / 4));
+    const sVal = (maxSpd * (1 - g / 4)).toFixed(0);
+    grid += `<line x1="${PL}" y1="${y}" x2="${W - PR}" y2="${y}" stroke="#263552" stroke-dasharray="3,3"/>`;
+    grid += `<text x="${PL - 8}" y="${y + 4}" text-anchor="end" fill="#34d399" font-size="10.5">${(fVal/1000).toFixed(0)}k</text>`;
+    grid += `<text x="${W - PR + 8}" y="${y + 4}" text-anchor="start" fill="#c084fc" font-size="10.5">${sVal}s</text>`;
+  }
+
+  let dots = "";
+  pts.forEach((p, i) => {
+    const x = xOf(i), yf = yFam(famVals[i]), ys = ySpd(spdVals[i]);
+    const dt = String(p.timestamp || "").slice(5, 10) + (p.mode === "en" ? "英" : "中");
+    dots += `<circle cx="${x}" cy="${yf}" r="4.5" fill="#34d399"><title>${p.timestamp}: 词族 ~${famVals[i]}</title></circle>`;
+    dots += `<text x="${x}" y="${yf - 9}" text-anchor="middle" fill="#a7f3d0" font-size="10">${(famVals[i]/1000).toFixed(1)}k</text>`;
+    dots += `<circle cx="${x}" cy="${ys}" r="4" fill="#c084fc"><title>${p.timestamp}: 均速 ${spdVals[i]}秒/题</title></circle>`;
+    dots += `<text x="${x}" y="${H - 10}" text-anchor="middle" fill="#94a3b8" font-size="10">${dt}</text>`;
+  });
+
+  box.innerHTML = `
+    <div style="display:flex;gap:16px;font-size:12px;margin-bottom:6px;flex-wrap:wrap">
+      <span style="color:var(--green)">━━ 左轴：严格词族估值（越高越好）</span>
+      <span style="color:var(--purple)">┄┄ 右轴：每题平均耗时（越低越流畅）</span>
+    </div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
+      ${grid}
+      ${pts.length > 1 ? `<path d="${famPath}" fill="none" stroke="#34d399" stroke-width="2.5"/>` : ""}
+      ${pts.length > 1 ? `<path d="${spdPath}" fill="none" stroke="#c084fc" stroke-width="2" stroke-dasharray="5,4"/>` : ""}
+      ${dots}
+    </svg>
+  `;
+}
+
+/* ===== HISTORY, LEDGER & ANKI TSV EXPORT ===== */
 function renderHistoryTab() {
+  renderTrendChart();
   const hBody = document.getElementById("hist-tbody");
   hBody.innerHTML = "";
   const hist = state.history.slice().reverse();
   if (!hist.length) {
-    hBody.innerHTML = `<tr><td colspan="6" class="muted">暂无测试记录。你可以去测一轮，或点击上方「导入备份 JSON」导入本地旧记录。</td></tr>`;
+    hBody.innerHTML = `<tr><td colspan="6" class="muted">暂无测试记录。去测一轮或导入备份 JSON 即可查看。</td></tr>`;
   } else {
     hist.forEach(h => {
       const sf = h.strict_family || Math.round((h.est_wf * 0.8) / 100) * 100;
+      const spq = ((h.elapsed_sec || 0) / Math.max(1, h.size || 100)).toFixed(1);
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td>${escapeHtml((h.timestamp||"").replace("T"," "))}</td>
         <td><span class="pill ${h.mode==="en"?"pill-purple":""}">${h.mode==="en"?"英英":"英中"}</span></td>
-        <td>${h.size}题 (1K–${h.max_band}K)</td>
+        <td>${h.is_cat ? "⚡CAT " : ""}${h.size}题</td>
         <td><b>${(h.est_wf||0).toLocaleString()}</b> <span class="muted">(词族 ~${sf.toLocaleString()} · ${h.cefr})</span></td>
-        <td>${Math.floor((h.elapsed_sec||0)/60)}m${(h.elapsed_sec||0)%60}s</td>
+        <td><b>${spq}s/题</b> <span class="muted">(${Math.floor((h.elapsed_sec||0)/60)}m${(h.elapsed_sec||0)%60}s)</span></td>
         <td><span class="t-ok">${h.totals?.correct||0}</span> / <span class="t-wrong">${h.totals?.wrong||0}</span> / <span class="t-skip">${h.totals?.skip||0}</span></td>
       `;
       hBody.appendChild(tr);
@@ -1367,30 +1866,45 @@ function renderHistoryTab() {
 
 function setLedgerFilter(f) { ledgerFilter = f; renderLedgerTable(); }
 
-function getFilteredLedger() {
-  const arr = Object.values(state.ledger || {}).filter(w => (w.test_wrong||0) + (w.test_skip||0) + (w.reading_lookup||0) > 0);
+function getFilteredLedger(overrideFilter) {
+  const f = overrideFilter || ledgerFilter;
+  const all = Object.values(state.ledger || {});
+  let arr;
+  if (f === "mastered") {
+    arr = all.filter(w => !!w.mastered);
+  } else {
+    arr = all.filter(w => !w.mastered && ((w.test_wrong||0) + (w.test_skip||0) + (w.reading_lookup||0) > 0));
+    if (f === "10k") arr = arr.filter(w => w.band > 0 && w.band <= 10);
+  }
   arr.sort((a, b) => {
     const sa = (a.test_wrong||0)*3 + (a.reading_lookup||0)*2 + (a.test_skip||0);
     const sb = (b.test_wrong||0)*3 + (b.reading_lookup||0)*2 + (b.test_skip||0);
     if (sb !== sa) return sb - sa;
     return (a.band || 99) - (b.band || 99);
   });
-  return ledgerFilter === "10k" ? arr.filter(w => w.band > 0 && w.band <= 10) : arr;
+  return arr;
 }
 
 function renderLedgerTable() {
+  ["active", "10k", "mastered"].forEach(k => {
+    const b = document.getElementById("lf-" + k);
+    if (b) b.style.borderColor = ledgerFilter === k ? "var(--accent)" : "var(--border)";
+  });
   const rows = getFilteredLedger();
   const tbody = document.getElementById("ledger-tbody");
   tbody.innerHTML = "";
   if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="5" class="muted">暂无待强化生词记录。</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="muted">当前筛选下暂无词条。</td></tr>`;
     return;
   }
   rows.slice(0, 120).forEach(w => {
+    const checked = selectedLedgerWords.has(w.word) ? "checked" : "";
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td><b>${escapeHtml(w.word)}</b> <span class="muted">${escapeHtml(w.pos||"")}</span><br><span class="muted">${w.band ? w.band+"K" : "实战词"}</span></td>
+      <td><input type="checkbox" ${checked} onchange="toggleLedgerWord('${escapeHtml(w.word)}', this.checked)" /></td>
+      <td><b>${escapeHtml(w.word)}</b> <button class="speak-btn" style="padding:1px 6px;font-size:11px" onclick="speakWord('${escapeHtml(w.word)}')">🔊</button><br><span class="muted">${escapeHtml(w.pos||"")} · ${w.band ? w.band+"K" : "实战词"}</span></td>
       <td><span class="t-wrong">${w.test_wrong||0}</span> / <span class="t-skip">${w.test_skip||0}</span> / <span class="pill pill-amber">${w.reading_lookup||0}</span></td>
+      <td>${w.mastered ? '<span class="pill pill-green">已攻克</span>' : `${w.review_streak||0} / 2`}</td>
       <td>${escapeHtml(w.zh||"")}</td>
       <td class="muted">${escapeHtml(w.en||"")}</td>
       <td><button class="btn btn-ghost btn-sm" onclick="removeLedgerWord('${escapeHtml(w.word)}')">移出</button></td>
@@ -1399,8 +1913,20 @@ function renderLedgerTable() {
   });
 }
 
+function toggleLedgerWord(word, on) {
+  if (on) selectedLedgerWords.add(word);
+  else selectedLedgerWords.delete(word);
+}
+
+function toggleAllLedger(on) {
+  const rows = getFilteredLedger().slice(0, 20);
+  rows.forEach(w => on ? selectedLedgerWords.add(w.word) : selectedLedgerWords.delete(w.word));
+  renderLedgerTable();
+}
+
 function removeLedgerWord(word) {
   delete state.ledger[word];
+  selectedLedgerWords.delete(word);
   saveState();
   renderLedgerTable();
 }
@@ -1414,6 +1940,48 @@ function copyLedgerForAI() {
   document.getElementById("ledger-toast").textContent = `已复制 ${rows.length} 个重点词，可直接发给 AI！`;
 }
 
+function exportAnkiTsv() {
+  const allRows = getFilteredLedger();
+  const chosen = selectedLedgerWords.size > 0
+    ? allRows.filter(w => selectedLedgerWords.has(w.word))
+    : allRows.slice(0, 20);
+  if (!chosen.length) {
+    document.getElementById("ledger-toast").textContent = "没有可导出的账本单词。";
+    return;
+  }
+  const today = nowIso().slice(0, 10);
+  const stamp = today.replace(/-/g, "");
+  const header = "ID\tFront\tBack\tExtra\tSource\tStatus\tPriority\tUpdatedAt\tTags";
+  const lines = [header];
+  chosen.forEach((w, idx) => {
+    const clean = s => String(s || "").replace(/[\t\r\n]+/g, " ").trim();
+    const id = `EN-VOCAB-VS-${stamp}-B-${String(idx + 1).padStart(3, "0")}`;
+    const ipa = clean(w.ipa);
+    const pos = clean(w.pos);
+    const badge = w.band ? `词汇雷达 ${w.band}K` : "语境点查";
+    const front = `<div><b>${escapeHtml(clean(w.word))}</b></div><div style="font-size:15px;font-weight:400;color:var(--am-muted);margin-top:4px">${escapeHtml(ipa)} · <span style="font-size:12px;padding:1px 8px;border-radius:999px;background:var(--am-accent-soft);color:var(--am-accent);font-weight:600;vertical-align:1px">${badge}</span></div>`;
+    const back = pos
+      ? `<span style="font-size:15px;font-weight:600;color:var(--am-accent);margin-right:6px">${escapeHtml(pos)}</span>${escapeHtml(clean(w.zh))}`
+      : escapeHtml(clean(w.zh));
+    const extra = w.en
+      ? `<div style="margin-bottom:6px"><div>EN: ${escapeHtml(clean(w.en))}</div></div>`
+      : "";
+    const source = `Exported from Vocab Studio personal ledger on ${today}; frequency band: ${w.band ? w.band + "K" : "reading"}.`;
+    const tags = `lang::english task::vocab_recognition source::vocab_studio batch::${today}::vocab-studio-export`;
+    lines.push([id, front, back, extra, source, "needs_review", "p1", today, tags].join("\t"));
+  });
+
+  const blob = new Blob([lines.join("\n") + "\n"], { type: "text/tab-separated-values;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `vocab_studio_anki_${today}.tsv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  document.getElementById("ledger-toast").textContent = `已导出 ${chosen.length} 张 AnkiMaster 标准 9 列 TSV（状态 needs_review）。`;
+}
+
+/* ===== BACKUP & GIST SYNC ===== */
 function exportBackupJson() {
   const blob = new Blob([JSON.stringify({ ...state, exported_at: nowIso() }, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -1445,9 +2013,10 @@ function mergeImportedState(incoming) {
   for (const [w, rec] of Object.entries(incLed)) {
     if (!state.ledger[w]) state.ledger[w] = rec;
     else {
-      for (const k of ["test_correct","test_wrong","test_skip","reading_lookup","reading_unclicked"]) {
+      for (const k of ["test_correct","test_wrong","test_skip","reading_lookup","reading_unclicked","review_streak"]) {
         state.ledger[w][k] = Math.max(state.ledger[w][k] || 0, rec[k] || 0);
       }
+      if (rec.mastered) state.ledger[w].mastered = true;
     }
   }
   saveState();
@@ -1473,33 +2042,44 @@ function importBackupJson(evt) {
   evt.target.value = "";
 }
 
-function toggleGistPanel() {
-  document.getElementById("gist-panel").classList.toggle("hidden");
-}
+function toggleGistPanel() { document.getElementById("gist-panel").classList.toggle("hidden"); }
 
 function loadGistInputs() {
   try {
     const cfg = JSON.parse(localStorage.getItem(GIST_CFG_KEY) || "{}");
     if (cfg.token) document.getElementById("gist-token").value = cfg.token;
     if (cfg.gistId) document.getElementById("gist-id").value = cfg.gistId;
+    if (typeof cfg.autoSync === "boolean") document.getElementById("gist-autosync").checked = cfg.autoSync;
   } catch {}
 }
 
 function saveGistInputs() {
   const token = document.getElementById("gist-token").value.trim();
   const gistId = document.getElementById("gist-id").value.trim();
-  localStorage.setItem(GIST_CFG_KEY, JSON.stringify({ token, gistId }));
-  return { token, gistId };
+  const autoSync = !!document.getElementById("gist-autosync").checked;
+  localStorage.setItem(GIST_CFG_KEY, JSON.stringify({ token, gistId, autoSync }));
+  return { token, gistId, autoSync };
 }
 
-async function gistPush() {
-  const { token, gistId } = saveGistInputs();
+async function maybeAutoGistSync() {
+  try {
+    const cfg = JSON.parse(localStorage.getItem(GIST_CFG_KEY) || "{}");
+    if (cfg.autoSync && cfg.token && cfg.gistId) {
+      await gistPush(true);
+    }
+  } catch {}
+}
+
+async function gistPush(silent = false) {
+  const { token, gistId: rawInput } = saveGistInputs();
+  const idMatch = rawInput.match(/([a-f0-9]{20,})/i);
+  const gistId = idMatch ? idMatch[1] : rawInput;
   const stEl = document.getElementById("gist-status");
-  if (!token) { stEl.textContent = "请先填入含 gist 权限的 GitHub Token。"; return; }
-  stEl.textContent = "正在上传到私有 Gist…";
+  if (!token) { if (!silent) stEl.textContent = "上传需要填入含 gist 权限的 GitHub Token。"; return; }
+  if (!silent) stEl.textContent = "正在上传到私有 Gist…";
   try {
     const payload = {
-      description: "Vocab Studio Private Backup (History & Word Ledger)",
+      description: "Vocab Studio Private Backup (History, Reading & Word Ledger)",
       public: false,
       files: { "vocab_studio_state.json": { content: JSON.stringify({ ...state, synced_at: nowIso() }, null, 2) } }
     };
@@ -1513,9 +2093,10 @@ async function gistPush() {
     if (!res.ok) throw new Error(data.message || res.status);
     document.getElementById("gist-id").value = data.id;
     saveGistInputs();
-    stEl.textContent = `✓ 已同步到私有 Gist (${data.id})！`;
+    if (!silent) stEl.textContent = `✓ 已同步到私有 Gist (${data.id})！`;
+    else document.getElementById("global-sync-badge").textContent = "☁️ 已自动同步到私有 Gist";
   } catch (e) {
-    stEl.textContent = "上传失败：" + e.message;
+    if (!silent) stEl.textContent = "上传失败：" + e.message;
   }
 }
 
@@ -1529,7 +2110,6 @@ async function gistPull() {
   try {
     let parsed = null;
     if (!token) {
-      // Tokenless path: use raw gist endpoint first to avoid shared-IP API 403 rate limits
       const rawUrl = `https://gist.githubusercontent.com/SaikaYumu/${gistId}/raw/vocab_studio_state.json?t=${Date.now()}`;
       const r1 = await fetch(rawUrl);
       if (r1.ok) parsed = await r1.json();
