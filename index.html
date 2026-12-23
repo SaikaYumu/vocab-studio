@@ -1520,22 +1520,34 @@ async function gistPush() {
 }
 
 async function gistPull() {
-  const { token, gistId } = saveGistInputs();
+  const { token, gistId: rawInput } = saveGistInputs();
   const stEl = document.getElementById("gist-status");
-  if (!gistId) { stEl.textContent = "请填入你的 Gist ID（拉取时 Token 可留空）。"; return; }
+  if (!rawInput) { stEl.textContent = "请填入你的 Gist ID 或 Gist 链接（拉取时 Token 可留空）。"; return; }
+  const idMatch = rawInput.match(/([a-f0-9]{20,})/i);
+  const gistId = idMatch ? idMatch[1] : rawInput;
   stEl.textContent = "正在从私有 Gist 拉取…";
   try {
-    const headers = { Accept: "application/vnd.github+json" };
-    if (token) headers.Authorization = `Bearer ${token}`;
-    const res = await fetch(`https://api.github.com/gists/${gistId}`, { headers });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || res.status);
-    const content = data.files?.["vocab_studio_state.json"]?.content;
-    if (!content) throw new Error("该 Gist 中未找到 vocab_studio_state.json");
-    const added = mergeImportedState(JSON.parse(content));
+    let parsed = null;
+    if (!token) {
+      // Tokenless path: use raw gist endpoint first to avoid shared-IP API 403 rate limits
+      const rawUrl = `https://gist.githubusercontent.com/SaikaYumu/${gistId}/raw/vocab_studio_state.json?t=${Date.now()}`;
+      const r1 = await fetch(rawUrl);
+      if (r1.ok) parsed = await r1.json();
+    }
+    if (!parsed) {
+      const headers = { Accept: "application/vnd.github+json" };
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const res = await fetch(`https://api.github.com/gists/${gistId}`, { headers });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || res.status);
+      const content = data.files?.["vocab_studio_state.json"]?.content;
+      if (!content) throw new Error("该 Gist 中未找到 vocab_studio_state.json");
+      parsed = JSON.parse(content);
+    }
+    const added = mergeImportedState(parsed);
     renderHistoryTab();
     updateOverviewPill();
-    stEl.textContent = `✓ 拉取合并成功（新增 ${added} 条历史记录）！`;
+    stEl.textContent = `✓ 拉取合并成功（新增 ${added} 条历史记录，账本现共 ${Object.keys(state.ledger).length} 词）！`;
   } catch (e) {
     stEl.textContent = "拉取失败：" + e.message;
   }
