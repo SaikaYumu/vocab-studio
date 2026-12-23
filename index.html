@@ -244,6 +244,28 @@
   }
   .opt-btn:hover { background: var(--card-hover); border-color: var(--accent); }
   .opt-btn.selected { background: var(--accent-soft); border-color: var(--accent); }
+  .opt-btn.reveal-correct {
+    background: rgba(52, 211, 153, 0.16);
+    border-color: var(--green);
+    color: #d1fae5;
+  }
+  .opt-btn.reveal-wrong {
+    background: rgba(248, 113, 113, 0.16);
+    border-color: var(--red);
+    color: #fee2e2;
+  }
+  .reveal-card {
+    margin-top: 14px;
+    background: rgba(11, 17, 32, 0.85);
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+    border-radius: 13px;
+    padding: 13px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
   .opt-btn.skip-btn { margin-top: 4px; border-style: dashed; color: var(--muted); font-size: 14px; }
   .opt-btn.skip-btn:hover { color: var(--amber); border-color: var(--amber); background: rgba(251,191,36,0.08); }
   .key-cap {
@@ -266,19 +288,20 @@
     gap: 8px;
   }
 
-  /* Band Chart - single row guaranteed */
+  /* Band Chart - single row guaranteed, no vertical scrollbar */
   .band-chart {
     display: grid;
     grid-template-columns: repeat(20, minmax(26px, 1fr));
     gap: 5px;
     align-items: end;
-    height: 176px;
-    padding: 16px 10px 8px;
+    min-height: 176px;
+    padding: 16px 10px 10px;
     background: rgba(11, 17, 32, 0.65);
     border: 1px solid var(--border);
     border-radius: 14px;
     margin: 12px 0 18px;
     overflow-x: auto;
+    overflow-y: hidden;
   }
   .bcol {
     display: flex;
@@ -477,8 +500,8 @@
 
       <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px">
         <button class="btn btn-primary" id="btn-start-quiz" disabled onclick="startQuiz()">加载词库中…</button>
-        <label class="chk-lbl"><input type="checkbox" id="chk-autospeak" onchange="toggleAutoSpeak(this.checked)" /> 出题时自动朗读美音 🔊</label>
-        <span class="muted">选「我不知道」0 分不倒扣；选错按 -1/3 猜测校正。</span>
+        <label class="chk-lbl"><input type="checkbox" id="chk-reveal" checked onchange="toggleInstantReveal(this.checked)" /> 错题/跳过即时揭晓答案</label>
+        <label class="chk-lbl"><input type="checkbox" id="chk-autospeak" onchange="toggleAutoSpeak(this.checked)" /> 自动读美音 🔊</label>
       </div>
     </div>
 
@@ -506,6 +529,7 @@
       </div>
 
       <div class="opt-list" id="q-opts"></div>
+      <div id="q-reveal" class="reveal-card hidden"></div>
 
       <div class="nav-foot">
         <div style="display:flex;gap:8px">
@@ -730,6 +754,7 @@ let selectedSize = "cat";
 let activeQuiz = null;
 let quizAnswers = {};
 let qIdx = 0;
+let awaitingNext = false;
 let quizStartTs = 0;
 let elapsedBeforeResume = 0;
 
@@ -762,7 +787,18 @@ function saveState() {
 }
 
 function loadPrefs() {
-  try { return JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); } catch { return {}; }
+  try {
+    const p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
+    if (typeof p.instantReveal !== "boolean") p.instantReveal = true;
+    return p;
+  } catch { return { instantReveal: true }; }
+}
+
+function toggleInstantReveal(val) {
+  prefs.instantReveal = !!val;
+  try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch {}
+  const c = document.getElementById("chk-reveal");
+  if (c) c.checked = prefs.instantReveal;
 }
 
 function toggleAutoSpeak(val) {
@@ -870,6 +906,7 @@ function pauseAndExit() {
 /* ===== BOOT ===== */
 async function boot() {
   toggleAutoSpeak(!!prefs.autoSpeak);
+  toggleInstantReveal(prefs.instantReveal !== false);
   try {
     const [bRes, aRes] = await Promise.all([
       fetch("./data/vocab_bank_1k_20k.json"),
@@ -1167,6 +1204,9 @@ function backToSetup() {
 }
 
 function renderQuestion() {
+  awaitingNext = false;
+  const revEl = document.getElementById("q-reveal");
+  if (revEl) { revEl.classList.add("hidden"); revEl.innerHTML = ""; }
   const q = activeQuiz.questions[qIdx];
   const total = activeQuiz.isCat ? 60 : activeQuiz.questions.length;
   const modeLabel = activeQuiz.mode === "en" ? "英英模式" : "英中模式";
@@ -1215,15 +1255,11 @@ function renderQuestion() {
   if (prefs.autoSpeak) speakWord(q.word);
 }
 
-function chooseAnswer(val) {
-  const q = activeQuiz.questions[qIdx];
-  quizAnswers[q.qid] = val;
-
-  // Trigger CAT stage-2 expansion right after question #15
+function advanceAfterAnswer() {
+  awaitingNext = false;
   if (activeQuiz.isCat && !activeQuiz.catExpanded && qIdx === 14) {
     expandCatStage2();
   }
-
   if (qIdx + 1 < activeQuiz.questions.length) {
     qIdx++;
     saveDraft();
@@ -1233,8 +1269,52 @@ function chooseAnswer(val) {
   }
 }
 
+function showInlineReveal(q, chosenVal) {
+  awaitingNext = true;
+  const optsEl = document.getElementById("q-opts");
+  const btns = optsEl.querySelectorAll(".opt-btn");
+  btns.forEach((btn, idx) => {
+    btn.disabled = true;
+    if (idx < q.options.length) {
+      const txt = q.options[idx];
+      if (txt === q.correct) btn.classList.add("reveal-correct");
+      else if (txt === chosenVal) btn.classList.add("reveal-wrong");
+    } else if (chosenVal === "__SKIP__") {
+      btn.classList.add("selected");
+    }
+  });
+  const isSkip = chosenVal === "__SKIP__";
+  const revEl = document.getElementById("q-reveal");
+  revEl.classList.remove("hidden");
+  revEl.innerHTML = `
+    <div style="flex:1;min-width:220px">
+      <div style="font-size:13px;margin-bottom:4px">
+        <span class="${isSkip ? "t-skip" : "t-wrong"}">${isSkip ? "已跳过（0分不扣分）" : "选错了"}</span>
+        <span class="muted" style="margin-left:8px">${q.band}K (#${q.frq})</span>
+      </div>
+      <div style="font-size:15.5px;font-weight:700;color:var(--green)">✓ ${escapeHtml(q.zh)}</div>
+      <div style="font-size:13.5px;color:#cbd5e1;margin-top:2px">EN: ${escapeHtml(q.en)}</div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="advanceAfterAnswer()">下一题 → (空格 / Enter)</button>
+  `;
+}
+
+function chooseAnswer(val) {
+  if (awaitingNext) { advanceAfterAnswer(); return; }
+  const q = activeQuiz.questions[qIdx];
+  quizAnswers[q.qid] = val;
+  saveDraft();
+
+  if (prefs.instantReveal !== false && val !== q.correct) {
+    showInlineReveal(q, val);
+    return;
+  }
+  advanceAfterAnswer();
+}
+
 function prevQuestion() {
   if (qIdx > 0) {
+    awaitingNext = false;
     qIdx--;
     saveDraft();
     renderQuestion();
@@ -1243,6 +1323,16 @@ function prevQuestion() {
 
 document.addEventListener("keydown", (e) => {
   if (document.getElementById("test-running").classList.contains("hidden") || !activeQuiz) return;
+  if (awaitingNext) {
+    if (e.code === "Space" || e.key === "Enter" || e.key === "ArrowRight") {
+      e.preventDefault();
+      advanceAfterAnswer();
+    } else if (e.key === "r" || e.key === "R") {
+      e.preventDefault();
+      speakCurrentWord();
+    }
+    return;
+  }
   const q = activeQuiz.questions[qIdx];
   if (e.key >= "1" && e.key <= "4") { e.preventDefault(); chooseAnswer(q.options[Number(e.key) - 1]); }
   else if (e.key === "0" || e.code === "Space") { e.preventDefault(); chooseAnswer("__SKIP__"); }
@@ -1332,16 +1422,31 @@ function finishQuiz() {
   }
 
   let totalEst = 0, varSum = 0, cliff = null;
+  const rawNets = {};
+  for (let b = 1; b <= maxBand; b++) {
+    const x = bc[b];
+    const n = Math.max(1, x.n);
+    rawNets[b] = Math.max(0, (x.c - x.w / 3) / n);
+  }
   const bands = [];
   for (let b = 1; b <= maxBand; b++) {
     const x = bc[b];
     const n = Math.max(1, x.n);
-    const net = Math.max(0, (x.c - x.w / 3) / n);
+    let net = rawNets[b];
+    // For CAT sparse tail bands (n === 1), smooth with immediate neighbor bands to prevent +/-1000 single-item spikes
+    if (activeQuiz.isCat && x.n === 1) {
+      const neighbors = [];
+      if (b > 1) neighbors.push(rawNets[b - 1]);
+      if (b < maxBand) neighbors.push(rawNets[b + 1]);
+      if (b > 2 && b >= 16) neighbors.push(rawNets[b - 2]);
+      const nbAvg = neighbors.length ? neighbors.reduce((a, v) => a + v, 0) / neighbors.length : net;
+      net = 0.45 * net + 0.55 * nbAvg;
+    }
     totalEst += 1000 * net;
     const pEff = Math.min(0.95, Math.max(0.05, net));
-    varSum += 1000 * 1000 * (pEff * (1 - pEff) / n);
-    if (!cliff && x.n >= 2 && net < 0.7) cliff = `${b}K`;
-    bands.push({ band: b, label: `${b}K`, n: x.n, c: x.c, w: x.w, s: x.s, net_pct: Math.round(net * 100) });
+    varSum += 1000 * 1000 * (pEff * (1 - pEff) / Math.max(2, n));
+    if (!cliff && x.n >= 2 && rawNets[b] < 0.7) cliff = `${b}K`;
+    bands.push({ band: b, label: `${b}K`, n: x.n, c: x.c, w: x.w, s: x.s, net_pct: Math.round(rawNets[b] * 100) });
   }
   if (!cliff) {
     const firstDrop = bands.find(b => b.net_pct < 70);
