@@ -5,7 +5,7 @@
       "number": "#01",
       "date": "2026-12-22",
       "title": "Devlog #14: Hunting Down a Parry Stutter Before Friday's Playtest",
-      "subtitle": "11 个你本周 Anki 点过 Again 的词 + 5 个诊断错/跳工程高频词",
+      "subtitle": "11 个 ARPG/UI 核心词 + 5 个工程高频熟词僻义",
       "domain": "ARPG 客户端排错",
       "paragraphs": [
         {
@@ -29,113 +29,129 @@
         "aspect ratio": {
           "ipa": "/ˈæs.pekt ˈreɪ.ʃoʊ/",
           "src": "anki",
-          "src_label": "Anki 近7天 Again",
-          "mean": "宽高比（画面长宽比例，如 16:9 / 21:9）",
+          "src_label": "核心术语",
+          "en_def": "the ratio of width to height of a screen or image (e.g., 16:9 or 21:9)",
+          "mean": "宽高比（画面长宽比例）",
           "tip": "UI 适配与超宽屏支持文档中最高频短语之一。"
         },
         "stutter": {
           "ipa": "/ˈstʌt.ər/",
           "src": "anki",
-          "src_label": "Anki 近7天 Again",
+          "src_label": "核心术语",
+          "en_def": "a brief, noticeable pause or uneven hitch in video or audio playback",
           "mean": "n./v. 顿挫；画面或声音短暂卡一下",
           "tip": "区别于彻底无响应的 freeze，stutter 常由偶发 GC 尖峰或着色器编译引起。"
         },
         "parry": {
           "ipa": "/ˈper.i/",
           "src": "anki",
-          "src_label": "Anki 近7天 Again",
+          "src_label": "核心术语",
+          "en_def": "to deflect or block an enemy attack with precise timing, often opening a counterattack",
           "mean": "n./v. 招架；精准格挡弹反",
           "tip": "ARPG 动作系统核心动词，常见搭配 parry window（弹反窗口）。"
         },
         "freeze": {
           "ipa": "/friːz/",
           "src": "anki",
-          "src_label": "Anki 近7天 Again",
+          "src_label": "核心术语",
+          "en_def": "to stop moving or responding completely for a period of time",
           "mean": "n./v. 卡死；画面冻结无响应",
           "tip": "比 stutter 更严重，主线程被同步 I/O 或死循环阻塞时最常出现。"
         },
         "hitbox": {
           "ipa": "/ˈhɪt.bɑːks/",
           "src": "anki",
-          "src_label": "Anki 近7天 Again",
+          "src_label": "核心术语",
+          "en_def": "an invisible shape around an attack used to detect whether it hits a target",
           "mean": "n. 攻击判定框；命中框",
           "tip": "注意与 hurtbox（受击判定框）成对区分。"
         },
         "profiler": {
           "ipa": "/ˈproʊ.faɪ.lər/",
           "src": "anki",
-          "src_label": "Anki 近7天 Again",
+          "src_label": "核心术语",
+          "en_def": "a diagnostic tool that measures CPU, GPU, and memory usage while code runs",
           "mean": "n. 性能分析器",
           "tip": "用于定位 CPU、GPU、内存与主线程耗时的核心工具（如 Unity Profiler）。"
         },
         "harness": {
           "ipa": "/ˈhɑːr.nəs/",
           "src": "diag",
-          "src_label": "诊断错词",
-          "mean": "n. 测试框架底座（驱动与观测被测系统的外围脚手架）",
+          "src_label": "工程熟词僻义",
+          "en_def": "a supporting software framework that drives and monitors automated tests",
+          "mean": "n. 测试框架底座",
           "tip": "熟词僻义！日常义是“马具”；headless test harness 指无画面自动跑逻辑的测试底座。"
         },
         "viewport": {
           "ipa": "/ˈvjuː.pɔːrt/",
           "src": "anki",
-          "src_label": "Anki 近7天 Again",
+          "src_label": "核心术语",
+          "en_def": "the visible rectangular region of a scene or UI currently displayed on screen",
           "mean": "n. 视口；可视区域",
           "tip": "Unity 相机坐标与 UI 屏幕可见区域相关 API 中极常见。"
         },
         "tooltip": {
           "ipa": "/ˈtuːl.tɪp/",
           "src": "anki",
-          "src_label": "Anki 近7天 Again",
+          "src_label": "核心术语",
+          "en_def": "a small popup label showing details when hovering over or focusing an item",
           "mean": "n. 悬浮提示框",
           "tip": "鼠标悬停或聚焦装备/技能图标时弹出的说明浮层。"
         },
         "callback": {
           "ipa": "/ˈkɔːl.bæk/",
           "src": "anki",
-          "src_label": "Anki 近7天 Again",
+          "src_label": "核心术语",
+          "en_def": "a function passed as an argument to be invoked later when an event occurs",
           "mean": "n. 回调函数",
           "tip": "把函数作为参数交给另一模块，在事件触发或异步完成时反过来调用。"
         },
         "stale": {
           "ipa": "/steɪl/",
           "src": "diag",
-          "src_label": "诊断错词",
-          "mean": "adj. 过期的；未随底层更新的（缓存数据）",
+          "src_label": "工程熟词僻义",
+          "en_def": "outdated cached data that no longer matches the latest underlying source",
+          "mean": "adj. 过期的；未同步更新的缓存数据",
           "tip": "熟词僻义！日常指面包“不新鲜”；工程中专指源数据已变但缓存还没同步失效。"
         },
         "flush": {
           "ipa": "/flʌʃ/",
           "src": "diag",
-          "src_label": "诊断错词",
-          "mean": "v. 刷新缓冲区（强制将积压数据写出落盘）",
+          "src_label": "工程熟词僻义",
+          "en_def": "to force buffered data in memory to be written immediately to disk or a stream",
+          "mean": "v. 刷新缓冲区（强制写出落盘）",
           "tip": "熟词僻义！不是清空丢弃，而是把还留在内存缓冲里的日志/字节立刻真正写出去。"
         },
         "workaround": {
           "ipa": "/ˈwɜːrk.ə.raʊnd/",
           "src": "anki",
-          "src_label": "Anki 近7天 Again",
+          "src_label": "核心术语",
+          "en_def": "a temporary bypass for a bug or limitation before a permanent fix is built",
           "mean": "n. 临时变通方案；权宜之计",
           "tip": "赶里程碑时先绕过问题的临时解法，区别于彻底根治的 root fix。"
         },
         "modal": {
           "ipa": "/ˈmoʊ.dəl/",
           "src": "anki",
-          "src_label": "Anki 近7天 Again",
-          "mean": "adj./n. 模态的；模态弹窗（必须先处理才能操作背后界面）",
+          "src_label": "核心术语",
+          "en_def": "a dialog window that blocks interaction with the main screen until dismissed",
+          "mean": "adj./n. 模态弹窗",
           "tip": "战斗里突然弹出模态窗会抢走输入焦点，所以必须屏蔽。"
         },
         "caveat": {
           "ipa": "/ˈkæv.i.æt/",
           "src": "diag",
-          "src_label": "诊断跳过",
+          "src_label": "工程高频",
+          "en_def": "an important warning, condition, or limitation to keep in mind",
           "mean": "n. 注意事项；前提限制",
           "tip": "技术文章最关键的转折词之一，with one caveat 后面往往紧跟踩坑边界。"
         },
         "deterministic": {
           "ipa": "/dɪˌtɜːr.mɪˈnɪs.tɪk/",
           "src": "diag",
-          "src_label": "诊断跳过",
-          "mean": "adj. 确定性的（相同输入必得完全相同输出）",
+          "src_label": "工程高频",
+          "en_def": "producing the exact same output every time given identical inputs",
+          "mean": "adj. 确定性的",
           "tip": "回放系统、QA 稳定复现时序 Bug 与帧同步联机的核心前提。"
         }
       },
@@ -161,7 +177,7 @@
           "exp": "原文：with one caveat: if the game crashes mid-fight, the last two seconds of telemetry might not reach the file."
         },
         {
-          "q": "3. 下个迭代他们引入 deterministic replay buffer（确定性回放缓冲区）的核心目的是？",
+          "q": "3. 下个迭代他们引入 deterministic replay buffer 的核心目的是？",
           "opts": [
             "彻底取消所有日志记录以减少磁盘空间占用",
             "自动把 21:9 画面裁剪回 16:9",
