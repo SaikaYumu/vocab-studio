@@ -460,6 +460,104 @@
     padding-top: 8px;
     border-top: 1px dashed var(--border);
   }
+  .sprint-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    background: rgba(11, 17, 32, 0.78);
+    border: 1px solid rgba(192, 132, 252, 0.45);
+    border-radius: 11px;
+  }
+  .sprint-track {
+    flex: 1;
+    height: 8px;
+    background: rgba(51, 65, 85, 0.55);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .sprint-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--green), var(--accent));
+    transition: width 0.1s linear;
+  }
+  .sprint-fill.urgent { background: linear-gradient(90deg, var(--amber), var(--red)); }
+  .sprint-sec {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--purple);
+    min-width: 44px;
+    text-align: right;
+  }
+  .sprint-sec.urgent { color: var(--red); }
+  .flag-btn {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-size: 11.5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .flag-btn:hover { border-color: var(--amber); color: var(--amber); }
+  .flag-btn.flagged {
+    border-color: var(--red);
+    background: rgba(248, 113, 113, 0.16);
+    color: #fecaca;
+  }
+  .para-wrap {
+    position: relative;
+    padding: 6px 10px 6px 12px;
+    border-radius: 10px;
+    border-left: 3px solid transparent;
+    transition: background 0.18s ease, border-color 0.18s ease;
+    margin-bottom: 10px;
+  }
+  .para-wrap.para-speaking {
+    background: rgba(56, 189, 248, 0.1);
+    border-left-color: var(--accent);
+  }
+  .para-speak-btn {
+    border: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.75);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 11.5px;
+    cursor: pointer;
+    margin-bottom: 4px;
+  }
+  .para-speak-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .tts-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    margin-bottom: 12px;
+    background: rgba(192, 132, 252, 0.08);
+    border: 1px solid rgba(192, 132, 252, 0.35);
+    border-radius: 12px;
+  }
+  .rate-btn {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .rate-btn.active {
+    border-color: var(--purple);
+    background: var(--purple-soft);
+    color: #e9d5ff;
+  }
   @media (max-width: 600px) {
     .panel { padding: 17px 14px; }
     .word-big { font-size: 31px; }
@@ -521,6 +619,10 @@
           <div class="t">⚡ 智能自适应 · 60 题（推荐）</div>
           <div class="d">前 15 题全谱探针，后 45 题自动聚焦你的真实边界段，省一半时间、误差更窄。</div>
         </button>
+        <button class="mode-card" data-size="sprint" onclick="pickSize('sprint')">
+          <div class="t">🚀 英英极速反应 · 30 题（5秒/题）</div>
+          <div class="d">只抽 1K–10K 熟词 + 你的 Anki 错词，5 秒限时，专攻“跳过中文翻译、直觉读懂英文”。</div>
+        </button>
         <button class="mode-card" data-size="100" onclick="pickSize('100')">
           <div class="t">100 题 · 全频段均匀测</div>
           <div class="d">1K–20K 每档固定 5 题，适合画完整 20 档基线。</div>
@@ -552,6 +654,11 @@
         </div>
       </div>
       <div class="bar-bg"><div class="bar-fill" id="run-bar" style="width:0%"></div></div>
+      <div id="sprint-timer-wrap" class="sprint-bar hidden">
+        <span style="font-size:12.5px;color:var(--purple);font-weight:700">🚀 5秒直觉限时</span>
+        <div class="sprint-track"><div class="sprint-fill" id="sprint-fill"></div></div>
+        <span class="sprint-sec" id="sprint-sec">5.0s</span>
+      </div>
 
       <div class="word-stage">
         <div>
@@ -587,22 +694,22 @@
 
       <div class="stat-grid" id="res-metrics-grid">
         <div class="stat-card">
-          <div class="k">原形词估值（近似词条）</div>
+          <div class="k" id="r-k1">原形词估值（近似词条）</div>
           <div class="v" id="r-wf">—</div>
           <div class="s" id="r-ci">95% 区间：—</div>
         </div>
         <div class="stat-card">
-          <div class="k">严格词族折算（×0.8）</div>
+          <div class="k" id="r-k2">严格词族折算（×0.8）</div>
           <div class="v" style="color:var(--accent)" id="r-family">—</div>
-          <div class="s">对齐 TestYourVocab / Nation 口径</div>
+          <div class="s" id="r-s2">对齐 TestYourVocab / Nation 口径</div>
         </div>
         <div class="stat-card">
-          <div class="k">CEFR 等级 &amp; 断层</div>
+          <div class="k" id="r-k3">CEFR 等级 &amp; 断层</div>
           <div class="v" style="color:var(--green)" id="r-cefr">—</div>
           <div class="s" id="r-cliff">断层起点：—</div>
         </div>
         <div class="stat-card">
-          <div class="k">准确率 &amp; 反应速度</div>
+          <div class="k" id="r-k4">准确率 &amp; 反应速度</div>
           <div class="v" style="color:var(--purple)" id="r-acc">—</div>
           <div class="s" id="r-counts">对 / 错 / 跳过</div>
         </div>
@@ -628,9 +735,10 @@
             <thead>
               <tr>
                 <th style="width:18%">单词 / 频段</th>
-                <th style="width:10%">状态</th>
-                <th style="width:24%">中文核心义</th>
-                <th style="width:48%">英英释义</th>
+                <th style="width:11%">状态</th>
+                <th style="width:22%">中文核心义</th>
+                <th style="width:39%">英英释义</th>
+                <th style="width:10%">词库反馈</th>
               </tr>
             </thead>
             <tbody id="r-rev-body"></tbody>
@@ -710,6 +818,7 @@
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
             <button class="btn btn-primary btn-sm" onclick="gistPush()">上传到私有 Gist</button>
             <button class="btn btn-ghost btn-sm" onclick="gistPull()">从私有 Gist 拉取合并</button>
+            <button class="btn btn-ghost btn-sm" onclick="copyGistBookmarkUrl()">🔗 复制直达书签链接</button>
             <label class="chk-lbl"><input type="checkbox" id="gist-autosync" onchange="saveGistInputs()" /> 交卷后自动上传（需填 Token）</label>
             <span id="gist-status" class="muted"></span>
           </div>
@@ -730,6 +839,22 @@
             </tr>
           </thead>
           <tbody id="hist-tbody"></tbody>
+        </table>
+      </div>
+
+      <h2>🚀 英英极速反应训练记录（5秒限时）</h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>模式</th>
+              <th>均速 / 4秒内命中</th>
+              <th>对 / 错 / 超时</th>
+              <th>达标状态</th>
+            </tr>
+          </thead>
+          <tbody id="sprint-tbody"></tbody>
         </table>
       </div>
 
@@ -764,6 +889,8 @@
         <button class="btn btn-ghost btn-sm" id="lf-active" onclick="setLedgerFilter('active')">待强化</button>
         <button class="btn btn-ghost btn-sm" id="lf-10k" onclick="setLedgerFilter('10k')">仅 ≤10K 急需词</button>
         <button class="btn btn-ghost btn-sm" id="lf-mastered" onclick="setLedgerFilter('mastered')">已攻克（回炉连对2次）</button>
+        <button class="btn btn-ghost btn-sm" id="lf-flagged" onclick="setLedgerFilter('flagged')">🚩 已标记脏词 (<span id="flagged-cnt">0</span>)</button>
+        <button class="btn btn-ghost btn-sm" onclick="copyFlaggedForAI()">复制脏词给 AI 清洗</button>
         <span class="muted" id="ledger-toast" style="color:var(--green)"></span>
       </div>
       <div style="overflow-x:auto">
@@ -795,6 +922,7 @@ const PREF_KEY = "vocab_studio_prefs_v1";
 
 const PRESETS = {
   cat: { maxBand: 20, total: 60, isCat: true },
+  sprint: { maxBand: 10, total: 30, isSprint: true, timeLimitSec: 5 },
   100: { maxBand: 20, perBand: 5, total: 100 },
   140: { maxBand: 14, perBand: 10, total: 140 },
   200: { maxBand: 20, perBand: 10, total: 200 }
@@ -837,14 +965,24 @@ let wpmTimerHandle = null;
 let wpmStartMs = 0;
 let wpmRunningForId = null;
 
+let sprintTimerHandle = null;
+let sprintQStartMs = 0;
+let sprintQuestionTimes = {};
+let ttsRate = 1.0;
+let ttsPlaying = false;
+let ttsQueue = [];
+let ttsQueueIdx = 0;
+
 function defaultState() {
   return {
     version: 1,
     history: [],
+    sprint_history: [],
     reading_events: [],
     reading_speeds: [],
     private_articles: [],
     anki_sync: null,
+    flagged_words: {},
     ledger: {}
   };
 }
@@ -857,10 +995,12 @@ function loadState() {
     return {
       version: 1,
       history: Array.isArray(parsed.history) ? parsed.history : [],
+      sprint_history: Array.isArray(parsed.sprint_history) ? parsed.sprint_history : [],
       reading_events: Array.isArray(parsed.reading_events) ? parsed.reading_events : [],
       reading_speeds: Array.isArray(parsed.reading_speeds) ? parsed.reading_speeds : [],
       private_articles: Array.isArray(parsed.private_articles) ? parsed.private_articles : [],
       anki_sync: parsed.anki_sync && typeof parsed.anki_sync === "object" ? parsed.anki_sync : null,
+      flagged_words: parsed.flagged_words && typeof parsed.flagged_words === "object" ? parsed.flagged_words : {},
       ledger: parsed.ledger && typeof parsed.ledger === "object" ? parsed.ledger : {}
     };
   } catch { return defaultState(); }
@@ -902,20 +1042,129 @@ function toggleAutoSpeak(val) {
   if (c2) c2.checked = prefs.autoSpeak;
 }
 
+function pickUsVoice() {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+  return voices.find(v => /en-US/i.test(v.lang) && /Aria|Jenny|Google US|Natural|Samantha/i.test(v.name))
+    || voices.find(v => /en-US/i.test(v.lang))
+    || voices.find(v => /^en/i.test(v.lang))
+    || null;
+}
+
 function speakWord(word) {
   if (!word || typeof window === "undefined" || !("speechSynthesis" in window)) return;
   try {
-    window.speechSynthesis.cancel();
+    stopArticleTts();
     const u = new SpeechSynthesisUtterance(word);
     u.lang = "en-US";
     u.rate = 0.94;
-    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-    const preferred = voices.find(v => /en-US/i.test(v.lang) && /Aria|Jenny|Google US|Natural|Samantha/i.test(v.name))
-      || voices.find(v => /en-US/i.test(v.lang))
-      || voices.find(v => /^en/i.test(v.lang));
+    const preferred = pickUsVoice();
     if (preferred) u.voice = preferred;
     window.speechSynthesis.speak(u);
   } catch {}
+}
+
+function setTtsRate(rate) {
+  ttsRate = Number(rate) || 1.0;
+  prefs.ttsRate = ttsRate;
+  try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch {}
+  document.querySelectorAll(".rate-btn").forEach(b => {
+    b.classList.toggle("active", Math.abs(Number(b.dataset.rate) - ttsRate) < 0.01);
+  });
+}
+
+function stopArticleTts() {
+  ttsPlaying = false;
+  ttsQueue = [];
+  ttsQueueIdx = 0;
+  try { if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel(); } catch {}
+  document.querySelectorAll(".para-wrap.para-speaking").forEach(el => el.classList.remove("para-speaking"));
+  const btnPlay = document.getElementById("btn-tts-play");
+  const btnStop = document.getElementById("btn-tts-stop");
+  const st = document.getElementById("tts-status");
+  if (btnPlay) btnPlay.classList.remove("hidden");
+  if (btnStop) btnStop.classList.add("hidden");
+  if (st) st.textContent = "";
+}
+
+function playArticleTts(paraTexts, startIdx = 0, singleOnly = false) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    const st = document.getElementById("tts-status");
+    if (st) st.textContent = "当前浏览器不支持语音合成。";
+    return;
+  }
+  stopArticleTts();
+  const cleanList = (paraTexts || []).map(t => String(t || "").replace(/\[\[|\]\]/g, "").trim());
+  if (!cleanList.length) return;
+  ttsPlaying = true;
+  ttsQueue = singleOnly
+    ? [{ idx: startIdx, text: cleanList[startIdx] || "" }]
+    : cleanList.slice(startIdx).map((text, offset) => ({ idx: startIdx + offset, text }));
+  ttsQueueIdx = 0;
+
+  const btnPlay = document.getElementById("btn-tts-play");
+  const btnStop = document.getElementById("btn-tts-stop");
+  if (btnPlay) btnPlay.classList.add("hidden");
+  if (btnStop) btnStop.classList.remove("hidden");
+
+  const speakNext = () => {
+    if (!ttsPlaying || ttsQueueIdx >= ttsQueue.length) {
+      stopArticleTts();
+      return;
+    }
+    const item = ttsQueue[ttsQueueIdx];
+    document.querySelectorAll(".para-wrap.para-speaking").forEach(el => el.classList.remove("para-speaking"));
+    const wrap = document.getElementById(`para-wrap-${item.idx}`);
+    if (wrap) wrap.classList.add("para-speaking");
+    const st = document.getElementById("tts-status");
+    if (st) st.textContent = `正在朗读第 ${item.idx + 1} 段（${ttsRate}x）…`;
+
+    const u = new SpeechSynthesisUtterance(item.text);
+    u.lang = "en-US";
+    u.rate = ttsRate;
+    const v = pickUsVoice();
+    if (v) u.voice = v;
+    u.onend = () => {
+      if (!ttsPlaying) return;
+      ttsQueueIdx++;
+      speakNext();
+    };
+    u.onerror = () => stopArticleTts();
+    window.speechSynthesis.speak(u);
+  };
+  speakNext();
+}
+
+function renderTtsControlBarHtml() {
+  const rates = [0.85, 1.0, 1.25];
+  const rateBtns = rates.map(r =>
+    `<button class="rate-btn ${Math.abs(ttsRate - r) < 0.01 ? "active" : ""}" data-rate="${r}" onclick="setTtsRate(${r})">${r}x</button>`
+  ).join("");
+  return `
+    <div class="tts-bar">
+      <button class="btn btn-purple btn-sm" id="btn-tts-play">▶ 全文美音连读</button>
+      <button class="btn btn-ghost btn-sm hidden" id="btn-tts-stop" onclick="stopArticleTts()">⏹ 停止朗读</button>
+      <span class="muted" style="font-size:12px">语速：</span>
+      ${rateBtns}
+      <span class="muted" id="tts-status" style="font-size:12.5px;color:var(--purple)"></span>
+    </div>
+  `;
+}
+
+function renderArticleParagraphEn(rawEn, clickedSet) {
+  const parts = String(rawEn || "").split(/(\[\[[^\]]+\]\])/g);
+  return parts.map(part => {
+    if (part.startsWith("[[") && part.endsWith("]]")) {
+      const kw = part.slice(2, -2);
+      return `<span class="kw ${clickedSet.has(kw) ? "clicked" : ""}" data-kw="${escapeHtml(kw)}">${escapeHtml(kw)}</span>`;
+    }
+    return escapeHtml(part).replace(/\b([A-Za-z]{3,})\b/g, (m) => {
+      const entry = lookupLemma(m);
+      if (!entry) return m;
+      const marked = (state.ledger[entry.w]?.reading_lookup || 0) > 0;
+      return `<span class="w-tok ${marked ? "clicked" : ""}" data-lemma="${entry.w}">${m}</span>`;
+    });
+  }).join("");
 }
 
 function speakCurrentWord() {
@@ -989,6 +1238,7 @@ function discardDraft() {
 }
 
 function pauseAndExit() {
+  clearSprintTimer();
   saveDraft();
   document.getElementById("test-running").classList.add("hidden");
   document.getElementById("test-setup").classList.remove("hidden");
@@ -996,10 +1246,39 @@ function pauseAndExit() {
 }
 
 /* ===== BOOT ===== */
+function applyGistFromUrl() {
+  try {
+    if (typeof window === "undefined" || !window.location) return null;
+    const params = new URLSearchParams(window.location.search || "");
+    const raw = (params.get("gist") || "").trim();
+    const m = raw.match(/([a-f0-9]{20,})/i);
+    if (!m) return null;
+    const id = m[1];
+    const cfg = JSON.parse(localStorage.getItem(GIST_CFG_KEY) || "{}");
+    if (cfg.gistId !== id) {
+      cfg.gistId = id;
+      localStorage.setItem(GIST_CFG_KEY, JSON.stringify(cfg));
+    }
+    return id;
+  } catch { return null; }
+}
+
+function registerPwaSw() {
+  try {
+    if (typeof navigator !== "undefined" && "serviceWorker" in navigator && typeof window !== "undefined" && /^https?:$/.test(window.location?.protocol || "")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  } catch {}
+}
+
 async function boot() {
+  if (prefs.ttsRate) ttsRate = Number(prefs.ttsRate) || 1.0;
   toggleAutoSpeak(!!prefs.autoSpeak);
   toggleInstantReveal(prefs.instantReveal !== false);
   toggleEnFirstReading(prefs.enFirstReading !== false);
+  applyGistFromUrl();
+  loadGistInputs();
+  registerPwaSw();
   try {
     const [bRes, aRes] = await Promise.all([
       fetch("./data/vocab_bank_1k_20k.json"),
@@ -1023,10 +1302,15 @@ async function boot() {
     btn.disabled = false;
     btn.textContent = "开始随机组卷测试";
     checkDraftBanner();
+
+    // Auto silent pull from user's configured Gist on startup (non-blocking)
+    const cfg = JSON.parse(localStorage.getItem(GIST_CFG_KEY) || "{}");
+    if (cfg.gistId && cfg.gistId.trim()) {
+      gistPull("global-sync-badge", true);
+    }
   } catch (e) {
     document.getElementById("bank-pill").textContent = "词库加载失败：" + e.message;
   }
-  loadGistInputs();
 }
 
 function updateOverviewPill() {
@@ -1035,7 +1319,8 @@ function updateOverviewPill() {
 }
 
 function switchTab(name) {
-  if (name !== "reading") clearWpmTimer();
+  if (name !== "reading") { clearWpmTimer(); stopArticleTts(); }
+  if (name !== "test") clearSprintTimer();
   ["test", "reading", "history"].forEach(t => {
     document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
   });
@@ -1053,10 +1338,11 @@ function pickMode(m) {
 }
 
 function pickSize(sz) {
-  selectedSize = sz === "cat" ? "cat" : Number(sz);
+  selectedSize = (sz === "cat" || sz === "sprint") ? sz : Number(sz);
   document.querySelectorAll("#size-grid .mode-card").forEach(el => {
     el.classList.toggle("selected", String(el.dataset.size) === String(selectedSize));
   });
+  if (selectedSize === "sprint") pickMode("en");
 }
 
 function shuffle(arr) {
@@ -1158,13 +1444,89 @@ function pickFromBand(b, n, usedSet, avoidSet) {
   return picked;
 }
 
+function clearSprintTimer() {
+  if (sprintTimerHandle) { clearInterval(sprintTimerHandle); sprintTimerHandle = null; }
+}
+
+function startSprintQuestionTimer() {
+  clearSprintTimer();
+  const wrap = document.getElementById("sprint-timer-wrap");
+  if (!activeQuiz || !activeQuiz.isSprint) {
+    wrap?.classList.add("hidden");
+    return;
+  }
+  const limitMs = (activeQuiz.timeLimitSec || 5) * 1000;
+  sprintQStartMs = Date.now();
+  const deadline = sprintQStartMs + limitMs;
+  wrap?.classList.remove("hidden");
+  const fill = document.getElementById("sprint-fill");
+  const secEl = document.getElementById("sprint-sec");
+  const tick = () => {
+    const leftMs = Math.max(0, deadline - Date.now());
+    const pct = Math.max(0, (leftMs / limitMs) * 100);
+    if (fill) {
+      fill.style.width = `${pct.toFixed(1)}%`;
+      fill.classList.toggle("urgent", leftMs <= 1800);
+    }
+    if (secEl) {
+      secEl.textContent = `${(leftMs / 1000).toFixed(1)}s`;
+      secEl.classList.toggle("urgent", leftMs <= 1800);
+    }
+    if (leftMs <= 0) {
+      clearSprintTimer();
+      chooseAnswer("__TIMEOUT__");
+    }
+  };
+  tick();
+  sprintTimerHandle = setInterval(tick, 100);
+}
+
 function startQuiz() {
   clearDraft();
+  clearSprintTimer();
   const avoid = recentAvoidSet();
   const used = new Set();
   const isCat = selectedSize === "cat";
+  const isSprint = selectedSize === "sprint";
 
-  if (isCat) {
+  if (isSprint) {
+    const pickedItems = [];
+    // 1) Up to 12 words from user's Anki struggle words + <=10K active ledger that exist in bank
+    const priorityPool = [];
+    (state.anki_sync?.struggle_words || []).forEach(x => {
+      const k = String(x.word || "").toLowerCase().trim();
+      if (byWord[k] && !used.has(k)) priorityPool.push(byWord[k]);
+    });
+    getFilteredLedger("10k").forEach(x => {
+      const k = String(x.word || "").toLowerCase().trim();
+      if (byWord[k] && !used.has(k)) priorityPool.push(byWord[k]);
+    });
+    for (const it of shuffle(priorityPool)) {
+      if (pickedItems.length >= 12) break;
+      if (!used.has(it.w)) { used.add(it.w); pickedItems.push(it); }
+    }
+    // 2) Fill remaining up to 30 from 1K-10K (weighted toward 3K-10K practical words)
+    const sprintBands = [3,4,5,6,7,8,9,10,5,6,7,8,9,10,2,4,6,8,9,10,1,3,5,7,8,9,10,4,6,8];
+    let bi = 0;
+    while (pickedItems.length < 30 && bi < sprintBands.length * 2) {
+      const b = sprintBands[bi % sprintBands.length];
+      const p = pickFromBand(b, 1, used, avoid);
+      if (p.length) pickedItems.push(p[0]);
+      bi++;
+    }
+    const questions = shuffle(pickedItems).map(item => buildQuestionObj(item, selectedMode, "sprint"));
+    activeQuiz = {
+      quiz_id: "sprint_" + Math.random().toString(16).slice(2, 10),
+      mode: selectedMode,
+      size: questions.length,
+      max_band: 10,
+      isCat: false,
+      isSprint: true,
+      timeLimitSec: 5,
+      isReviewDrill: false,
+      questions
+    };
+  } else if (isCat) {
     // Stage 1: 15 probe questions spanning 1K..20K
     const probes = [];
     for (const b of CAT_PROBE_BANDS) {
@@ -1177,6 +1539,7 @@ function startQuiz() {
       size: 60,
       max_band: 20,
       isCat: true,
+      isSprint: false,
       catExpanded: false,
       catCenter: null,
       isReviewDrill: false,
@@ -1195,12 +1558,14 @@ function startQuiz() {
       size: cfg.total,
       max_band: cfg.maxBand,
       isCat: false,
+      isSprint: false,
       isReviewDrill: false,
       questions: shuffle(questions)
     };
   }
 
   quizAnswers = {};
+  sprintQuestionTimes = {};
   qIdx = 0;
   elapsedBeforeResume = 0;
   quizStartTs = Date.now();
@@ -1299,6 +1664,7 @@ function backToSetup() {
 
 function renderQuestion() {
   awaitingNext = false;
+  clearSprintTimer();
   const revEl = document.getElementById("q-reveal");
   if (revEl) { revEl.classList.add("hidden"); revEl.innerHTML = ""; }
   const q = activeQuiz.questions[qIdx];
@@ -1306,7 +1672,9 @@ function renderQuestion() {
   const modeLabel = activeQuiz.mode === "en" ? "英英模式" : "英中模式";
   const prefix = activeQuiz.isReviewDrill
     ? "🔥 账本错词回炉"
-    : (activeQuiz.isCat ? "⚡ CAT 自适应" : `全频段 1K–${activeQuiz.max_band}K`);
+    : (activeQuiz.isSprint
+      ? "🚀 5秒极速反应"
+      : (activeQuiz.isCat ? "⚡ CAT 自适应" : `全频段 1K–${activeQuiz.max_band}K`));
   document.getElementById("run-badge").textContent = `${prefix} · ${modeLabel} · ${total} 题`;
   document.getElementById("run-progress").textContent = `${qIdx + 1} / ${total}`;
   document.getElementById("run-bar").style.width = `${(qIdx / total) * 100}%`;
@@ -1321,6 +1689,9 @@ function renderQuestion() {
     ph.textContent = qIdx < 15
       ? "阶段1 · 全谱探针"
       : `阶段2 · 聚焦 ${Math.max(1, activeQuiz.catCenter - 3)}K–${Math.min(20, activeQuiz.catCenter + 4)}K 边界`;
+  } else if (activeQuiz.isSprint) {
+    ph.classList.remove("hidden");
+    ph.textContent = `${q.band}K · 跳过中文直觉选义`;
   } else if (activeQuiz.isReviewDrill) {
     ph.classList.remove("hidden");
     ph.textContent = `原频段 ${q.band}K · 连对2次即毕业`;
@@ -1345,8 +1716,9 @@ function renderQuestion() {
   skip.onclick = () => chooseAnswer("__SKIP__");
   optsEl.appendChild(skip);
 
-  document.getElementById("btn-prev").disabled = qIdx === 0;
+  document.getElementById("btn-prev").disabled = qIdx === 0 || !!activeQuiz.isSprint;
   if (prefs.autoSpeak) speakWord(q.word);
+  startSprintQuestionTimer();
 }
 
 function advanceAfterAnswer() {
@@ -1365,6 +1737,7 @@ function advanceAfterAnswer() {
 
 function showInlineReveal(q, chosenVal) {
   awaitingNext = true;
+  clearSprintTimer();
   const optsEl = document.getElementById("q-opts");
   const btns = optsEl.querySelectorAll(".opt-btn");
   btns.forEach((btn, idx) => {
@@ -1373,17 +1746,21 @@ function showInlineReveal(q, chosenVal) {
       const txt = q.options[idx];
       if (txt === q.correct) btn.classList.add("reveal-correct");
       else if (txt === chosenVal) btn.classList.add("reveal-wrong");
-    } else if (chosenVal === "__SKIP__") {
+    } else if (chosenVal === "__SKIP__" || chosenVal === "__TIMEOUT__") {
       btn.classList.add("selected");
     }
   });
+  const isTimeout = chosenVal === "__TIMEOUT__";
   const isSkip = chosenVal === "__SKIP__";
+  const statusHtml = isTimeout
+    ? `<span class="t-wrong">⏱️ 5 秒超时（未能在限时内直觉选出）</span>`
+    : (isSkip ? `<span class="t-skip">已跳过（0分不扣分）</span>` : `<span class="t-wrong">选错了</span>`);
   const revEl = document.getElementById("q-reveal");
   revEl.classList.remove("hidden");
   revEl.innerHTML = `
     <div style="flex:1;min-width:220px">
       <div style="font-size:13px;margin-bottom:4px">
-        <span class="${isSkip ? "t-skip" : "t-wrong"}">${isSkip ? "已跳过（0分不扣分）" : "选错了"}</span>
+        ${statusHtml}
         <span class="muted" style="margin-left:8px">${q.band}K (#${q.frq})</span>
       </div>
       <div style="font-size:15.5px;font-weight:700;color:var(--green)">✓ ${escapeHtml(q.zh)}</div>
@@ -1395,7 +1772,14 @@ function showInlineReveal(q, chosenVal) {
 
 function chooseAnswer(val) {
   if (awaitingNext) { advanceAfterAnswer(); return; }
+  clearSprintTimer();
   const q = activeQuiz.questions[qIdx];
+  if (activeQuiz.isSprint && sprintQStartMs) {
+    const dt = val === "__TIMEOUT__"
+      ? (activeQuiz.timeLimitSec || 5)
+      : Math.min(activeQuiz.timeLimitSec || 5, Math.max(0.2, +((Date.now() - sprintQStartMs) / 1000).toFixed(1)));
+    sprintQuestionTimes[q.qid] = dt;
+  }
   quizAnswers[q.qid] = val;
   saveDraft();
 
@@ -1407,6 +1791,7 @@ function chooseAnswer(val) {
 }
 
 function prevQuestion() {
+  if (activeQuiz?.isSprint) return;
   if (qIdx > 0) {
     awaitingNext = false;
     qIdx--;
@@ -1475,17 +1860,66 @@ function mergeLedgerEvent(word, kind, delta, meta = {}) {
     }
   }
   rec.last_seen = now;
+  if (!Array.isArray(rec.sources)) rec.sources = [];
   if (meta.source && delta > 0 && !rec.sources.includes(meta.source)) rec.sources.push(meta.source);
   const totalCnt = (rec.test_correct||0) + (rec.test_wrong||0) + (rec.test_skip||0) + (rec.reading_lookup||0) + (rec.reading_unclicked||0);
   if (totalCnt === 0) delete state.ledger[word];
 }
 
+function isWordFlagged(word) {
+  return !!(state.flagged_words && state.flagged_words[word]);
+}
+
+function flagBtnHtml(word) {
+  const flagged = isWordFlagged(word);
+  return `<button class="flag-btn ${flagged ? "flagged" : ""}" onclick="toggleFlagWord('${escapeHtml(word)}', this)" title="标记该词条释义别扭/有误，后续由 AI 清洗词库">${flagged ? "🚩 已标记" : "⚑ 释义别扭"}</button>`;
+}
+
+function toggleFlagWord(word, btnEl) {
+  state.flagged_words ||= {};
+  if (state.flagged_words[word]) {
+    delete state.flagged_words[word];
+    if (btnEl) { btnEl.classList.remove("flagged"); btnEl.textContent = "⚑ 释义别扭"; }
+  } else {
+    const b = byWord[word] || state.ledger[word] || {};
+    state.flagged_words[word] = {
+      word,
+      pos: b.p || b.pos || "",
+      band: b.b || b.band || 0,
+      zh: b.zh || "",
+      en: b.en || "",
+      flagged_at: nowIso()
+    };
+    if (btnEl) { btnEl.classList.add("flagged"); btnEl.textContent = "🚩 已标记"; }
+  }
+  saveState();
+  const cnt = document.getElementById("flagged-cnt");
+  if (cnt) cnt.textContent = String(Object.keys(state.flagged_words).length);
+}
+
+function copyFlaggedForAI() {
+  const arr = Object.values(state.flagged_words || {});
+  if (!arr.length) {
+    document.getElementById("ledger-toast").textContent = "目前还没有标记过别扭词条。";
+    return;
+  }
+  const txt = `【词库释义待清洗清单（共 ${arr.length} 词）】\n` +
+    arr.map(x => `- ${x.word} (${x.pos} · ${x.band}K) | ZH: ${x.zh} | EN: ${x.en}`).join("\n");
+  navigator.clipboard?.writeText(txt);
+  document.getElementById("ledger-toast").textContent = `已复制 ${arr.length} 个待清洗脏词，直接发给 AI 即可修正词库！`;
+}
+
 function finishQuiz() {
+  clearSprintTimer();
   const elapsed = elapsedBeforeResume + Math.max(1, Math.round((Date.now() - quizStartTs) / 1000));
   clearDraft();
 
   if (activeQuiz.isReviewDrill) {
     finishReviewDrill(elapsed);
+    return;
+  }
+  if (activeQuiz.isSprint) {
+    finishSprintQuiz(elapsed);
     return;
   }
 
@@ -1593,6 +2027,97 @@ function finishQuiz() {
   renderQuizResult(rec, reviewItems);
 }
 
+function finishSprintQuiz(elapsed) {
+  let c = 0, w = 0, to = 0, sk = 0, under4 = 0, timeSum = 0;
+  const reviewItems = [];
+  for (const q of activeQuiz.questions) {
+    const ch = quizAnswers[q.qid] ?? "__SKIP__";
+    const dt = sprintQuestionTimes[q.qid] ?? (activeQuiz.timeLimitSec || 5);
+    timeSum += dt;
+    if (ch === q.correct) {
+      c++;
+      if (dt <= 4.0) under4++;
+      mergeLedgerEvent(q.word, "test_correct", 1, { source: `sprint:${activeQuiz.mode}` });
+      reviewItems.push({ ...q, status: "correct", dt });
+    } else if (ch === "__TIMEOUT__") {
+      to++;
+      mergeLedgerEvent(q.word, "test_skip", 1, { source: `sprint:${activeQuiz.mode}` });
+      reviewItems.push({ ...q, status: "timeout", dt });
+    } else if (ch === "__SKIP__") {
+      sk++;
+      mergeLedgerEvent(q.word, "test_skip", 1, { source: `sprint:${activeQuiz.mode}` });
+      reviewItems.push({ ...q, status: "skip", dt });
+    } else {
+      w++;
+      mergeLedgerEvent(q.word, "test_wrong", 1, { source: `sprint:${activeQuiz.mode}` });
+      reviewItems.push({ ...q, status: "wrong", dt });
+    }
+  }
+  const n = Math.max(1, activeQuiz.questions.length);
+  const avgSec = +(timeSum / n).toFixed(2);
+  const accPct = Math.round((c / n) * 100);
+  const under4Pct = Math.round((under4 / n) * 100);
+  const rec = {
+    quiz_id: activeQuiz.quiz_id,
+    timestamp: nowIso(),
+    mode: activeQuiz.mode,
+    size: n,
+    correct: c,
+    wrong: w,
+    timeout: to,
+    skip: sk,
+    avg_sec: avgSec,
+    acc_pct: accPct,
+    under_4s_pct: under4Pct,
+    elapsed_sec: elapsed
+  };
+  state.sprint_history.push(rec);
+  saveState();
+  maybeAutoGistSync();
+
+  document.getElementById("test-running").classList.add("hidden");
+  document.getElementById("test-result").classList.remove("hidden");
+  document.getElementById("res-title").textContent = "🚀 5 秒极速反应训练完成";
+  document.getElementById("res-band-section").classList.add("hidden");
+  document.getElementById("r-k1").textContent = "极速命中率";
+  document.getElementById("r-wf").textContent = `${accPct}% (${c}/${n})`;
+  document.getElementById("r-ci").textContent = `答对 ${c} · 错 ${w} · 超时 ${to} · 跳过 ${sk}`;
+  document.getElementById("r-k2").textContent = "单题平均反应速度";
+  document.getElementById("r-family").textContent = `${avgSec.toFixed(1)}s`;
+  document.getElementById("r-s2").textContent = avgSec <= 3.5 ? "🔥 已达直觉级英文反射！" : (avgSec <= 4.2 ? "👍 非常接近 4 秒达标线" : "继续刷 1K–10K 压低翻译延迟");
+  document.getElementById("r-k3").textContent = "4 秒内直觉命中";
+  document.getElementById("r-cefr").textContent = `${under4Pct}%`;
+  document.getElementById("r-cliff").textContent = `${under4} / ${n} 题在 4.0s 内瞬间选对`;
+  document.getElementById("r-k4").textContent = "总耗时";
+  document.getElementById("r-acc").textContent = `${Math.floor(elapsed/60)}m${elapsed%60}s`;
+  document.getElementById("r-counts").textContent = `模式：${activeQuiz.mode === "en" ? "英英直觉" : "英中极速"}`;
+
+  const slowMissed = reviewItems.filter(x => x.status !== "correct").map(x => `${x.word}(${x.band}K,${x.status})`).join(", ");
+  document.getElementById("r-copy").value =
+    `【极速反应训练 5秒限时】${rec.timestamp}｜${activeQuiz.mode === "en" ? "英英" : "英中"}｜${n}题｜命中 ${accPct}% (${c}/${n})｜均速 ${avgSec.toFixed(1)}s/题｜4秒内命中 ${under4Pct}%｜未过词：${slowMissed || "无"}`;
+
+  document.getElementById("r-rev-title").textContent = `本轮极速反应明细（共 ${reviewItems.length} 词，超时/错题置顶）`;
+  reviewItems.sort((a, b) => (a.status === "correct" ? 1 : 0) - (b.status === "correct" ? 1 : 0) || b.dt - a.dt);
+  const tbody = document.getElementById("r-rev-body");
+  tbody.innerHTML = "";
+  reviewItems.forEach(item => {
+    const st = item.status === "correct"
+      ? `<span class="t-ok">答对 ${item.dt.toFixed(1)}s</span>`
+      : (item.status === "timeout"
+        ? `<span class="t-wrong">超时 5.0s</span>`
+        : (item.status === "wrong" ? `<span class="t-wrong">选错 ${item.dt.toFixed(1)}s</span>` : `<span class="t-skip">跳过</span>`));
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><b>${escapeHtml(item.word)}</b> <button class="speak-btn" style="padding:1px 6px;font-size:11px" onclick="speakWord('${escapeHtml(item.word)}')">🔊</button><br><span class="muted">${item.pos} · ${item.band}K</span></td>
+      <td>${st}</td>
+      <td>${escapeHtml(item.zh)}</td>
+      <td style="color:#cbd5e1">${escapeHtml(item.en)}</td>
+      <td>${flagBtnHtml(item.word)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
 function finishReviewDrill(elapsed) {
   let c = 0, w = 0, s = 0, graduated = 0;
   const reviewItems = [];
@@ -1621,11 +2146,16 @@ function finishReviewDrill(elapsed) {
   document.getElementById("test-result").classList.remove("hidden");
   document.getElementById("res-title").textContent = "🔥 账本错词回炉完成";
   document.getElementById("res-band-section").classList.add("hidden");
+  document.getElementById("r-k1").textContent = "本轮答对";
   document.getElementById("r-wf").textContent = `${c} / ${activeQuiz.questions.length}`;
   document.getElementById("r-ci").textContent = `本轮答对 ${c} · 错 ${w} · 跳 ${s}`;
+  document.getElementById("r-k2").textContent = "新攻克毕业";
   document.getElementById("r-family").textContent = `${graduated} 词`;
+  document.getElementById("r-s2").textContent = "连对 2 次自动移入已攻克";
+  document.getElementById("r-k3").textContent = "本轮正确率";
   document.getElementById("r-cefr").textContent = `${Math.round((c / Math.max(1, activeQuiz.questions.length)) * 100)}%`;
-  document.getElementById("r-cliff").textContent = "本轮正确率（连对2次自动毕业）";
+  document.getElementById("r-cliff").textContent = "账本定向回炉";
+  document.getElementById("r-k4").textContent = "平均速度";
   document.getElementById("r-acc").textContent = `${(elapsed / Math.max(1, activeQuiz.questions.length)).toFixed(1)}s/题`;
   document.getElementById("r-counts").textContent = `总用时 ${Math.floor(elapsed/60)}m${elapsed%60}s`;
   document.getElementById("r-copy").value =
@@ -1645,6 +2175,7 @@ function finishReviewDrill(elapsed) {
       <td>${st}</td>
       <td>${escapeHtml(item.zh)}</td>
       <td style="color:#cbd5e1">${escapeHtml(item.en)}</td>
+      <td>${flagBtnHtml(item.word)}</td>
     `;
     tbody.appendChild(tr);
   });
@@ -1656,10 +2187,14 @@ function renderQuizResult(rec, reviewItems) {
   document.getElementById("res-title").textContent = rec.is_cat ? "⚡ 自适应 CAT 诊断报告" : "本次大范围诊断报告";
   document.getElementById("res-band-section").classList.remove("hidden");
 
+  document.getElementById("r-k1").textContent = "原形词估值（近似词条）";
   document.getElementById("r-wf").textContent = rec.est_wf.toLocaleString();
   document.getElementById("r-ci").textContent = `95% 区间：${rec.ci_low.toLocaleString()} – ${rec.ci_high.toLocaleString()} (1K–${rec.max_band}K)`;
   const sf = rec.strict_family || Math.round(rec.est_wf * 0.8 / 100) * 100;
+  document.getElementById("r-k2").textContent = "严格词族折算（×0.8）";
   document.getElementById("r-family").textContent = `~${sf.toLocaleString()}`;
+  document.getElementById("r-s2").textContent = "对齐 TestYourVocab / Nation 口径";
+  document.getElementById("r-k3").textContent = "CEFR 等级 & 断层";
   document.getElementById("r-cefr").textContent = rec.cefr;
   document.getElementById("r-cliff").textContent = `断层起点：${rec.cliff_band}`;
 
@@ -1667,6 +2202,7 @@ function renderQuizResult(rec, reviewItems) {
   const ans = t.correct + t.wrong;
   const acc = ans ? Math.round((t.correct / ans) * 100) : 0;
   const spq = (rec.elapsed_sec / Math.max(1, rec.size)).toFixed(1);
+  document.getElementById("r-k4").textContent = "准确率 & 反应速度";
   document.getElementById("r-acc").textContent = `${acc}% · ${spq}s/题`;
   document.getElementById("r-counts").textContent = `对 ${t.correct} / 错 ${t.wrong} / 跳 ${t.skip} (${Math.floor(rec.elapsed_sec/60)}m${rec.elapsed_sec%60}s)`;
 
@@ -1708,6 +2244,7 @@ function renderQuizResult(rec, reviewItems) {
       <td>${st}</td>
       <td>${escapeHtml(item.zh)}</td>
       <td style="color:#cbd5e1">${escapeHtml(item.en)}</td>
+      <td>${flagBtnHtml(item.word)}</td>
     `;
     tbody.appendChild(tr);
   });
@@ -1938,6 +2475,7 @@ function getArticleUserState(artId) {
 
 function renderReadingTab() {
   clearWpmTimer();
+  stopArticleTts();
   renderAnkiRadarBox();
   const allArts = getAllArticles();
   const listEl = document.getElementById("article-list");
@@ -1982,12 +2520,17 @@ function renderBuiltInArticle(art) {
   const totalKw = Object.keys(art.glossary || {}).length;
   const wordCount = countArticleWords(art);
   const stage = document.getElementById("article-stage");
+  const paraPlainTexts = (art.paragraphs || []).map(p => String(p.en || "").replace(/\[\[|\]\]/g, ""));
 
-  const parasHtml = art.paragraphs.map(p => {
-    const enHtml = escapeHtml(p.en).replace(/\[\[([^\]]+)\]\]/g, (_, kw) => {
-      return `<span class="kw ${clicked.has(kw) ? "clicked" : ""}" data-kw="${escapeHtml(kw)}">${escapeHtml(kw)}</span>`;
-    });
-    return `<p>${enHtml}</p><div class="zh-trans">${escapeHtml(p.zh)}</div>`;
+  const parasHtml = art.paragraphs.map((p, idx) => {
+    const enHtml = renderArticleParagraphEn(p.en, clicked);
+    return `
+      <div class="para-wrap" id="para-wrap-${idx}">
+        <button class="para-speak-btn" data-pidx="${idx}">🔊 听第 ${idx + 1} 段</button>
+        <p style="margin-top:2px">${enHtml}</p>
+        <div class="zh-trans">${escapeHtml(p.zh)}</div>
+      </div>
+    `;
   }).join("");
 
   stage.innerHTML = `
@@ -1998,7 +2541,7 @@ function renderBuiltInArticle(art) {
         ${art._isPrivate ? '<span class="pill pill-green">🔒 来自你的私有 Gist</span>' : ''}
       </div>
       <h1 style="margin-top:4px">${escapeHtml(art.title)}</h1>
-      <div class="muted" style="margin-bottom:12px">先点「开始计时裸读」一口气读完英文正文测 WPM；卡壳时点虚线词，默认先看<b>英英释义</b>，实在不懂再展开中文。</div>
+      <div class="muted" style="margin-bottom:12px">先点「开始计时裸读」一口气读完测 WPM，再开「全文美音连读」跟听提速；<b>文中任意英文词（含非划线词）</b>均可直接点击看英英释义。</div>
 
       <div class="wpm-bar">
         <span class="wpm-clock" id="wpm-clock">00:00</span>
@@ -2008,10 +2551,12 @@ function renderBuiltInArticle(art) {
         <span class="muted" id="wpm-result" style="font-size:13px">${st.bestWpm ? `本篇历史最高：${st.bestWpm} WPM` : ""}</span>
       </div>
 
+      ${renderTtsControlBarHtml()}
+
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
         <button class="btn btn-ghost btn-sm" id="btn-art-zh" onclick="toggleArtZh()">显示逐段参考译文</button>
         <button class="btn btn-ghost btn-sm" onclick="markArticleComplete('${escapeHtml(art.id)}')">仅标记读完（不计速）</button>
-        <span class="muted" id="art-click-count" style="align-self:center">已点查：${clicked.size} / ${totalKw} 词</span>
+        <span class="muted" id="art-click-count" style="align-self:center">目标词点查：${clicked.size} / ${totalKw} 词</span>
       </div>
       <div class="article-body">${parasHtml}</div>
       <div id="art-inspector" class="inspector hidden"></div>
@@ -2023,7 +2568,12 @@ function renderBuiltInArticle(art) {
   document.getElementById("btn-wpm-stop").onclick = () => {
     finishWpmTimer(art.id, `${art.number} ${art.domain}`, wordCount, clicked.size, true);
   };
+  document.getElementById("btn-tts-play").onclick = () => playArticleTts(paraPlainTexts, 0, false);
+  stage.querySelectorAll(".para-speak-btn").forEach(btn => {
+    btn.onclick = () => playArticleTts(paraPlainTexts, Number(btn.dataset.pidx), true);
+  });
 
+  // 1) Highlighted target glossary words
   stage.querySelectorAll(".kw").forEach(el => {
     el.addEventListener("click", () => {
       const kw = el.dataset.kw;
@@ -2032,7 +2582,7 @@ function renderBuiltInArticle(art) {
       const already = clicked.has(kw);
       el.classList.add("clicked");
       clicked.add(kw);
-      document.getElementById("art-click-count").textContent = `已点查：${clicked.size} / ${totalKw} 词`;
+      document.getElementById("art-click-count").textContent = `目标词点查：${clicked.size} / ${totalKw} 词`;
       const insp = document.getElementById("art-inspector");
       insp.classList.remove("hidden");
       const fallbackEn = byWord[kw.toLowerCase()]?.en || "";
@@ -2050,7 +2600,7 @@ function renderBuiltInArticle(art) {
       document.getElementById("btn-unlookup").onclick = () => {
         el.classList.remove("clicked");
         clicked.delete(kw);
-        document.getElementById("art-click-count").textContent = `已点查：${clicked.size} / ${totalKw} 词`;
+        document.getElementById("art-click-count").textContent = `目标词点查：${clicked.size} / ${totalKw} 词`;
         insp.classList.add("hidden");
         state.reading_events.push({ timestamp: nowIso(), article_id: art.id, event_type: "unlookup", word: kw });
         mergeLedgerEvent(kw, "reading_lookup", -999, { source: "reading:" + art.id });
@@ -2063,6 +2613,43 @@ function renderBuiltInArticle(art) {
         saveState();
         document.getElementById("read-save-status").textContent = `● 已将「${kw}」记入生词账本`;
       }
+    });
+  });
+
+  // 2) Any other English word in the article (powered by 10,361 local bank)
+  stage.querySelectorAll(".w-tok").forEach(el => {
+    el.addEventListener("click", () => {
+      const lemma = el.dataset.lemma;
+      const item = byWord[lemma];
+      if (!item) return;
+      const already = (state.ledger[lemma]?.reading_lookup || 0) > 0;
+      stage.querySelectorAll(`.w-tok[data-lemma="${lemma}"]`).forEach(n => n.classList.add("clicked"));
+      if (!already) {
+        state.reading_events.push({ timestamp: nowIso(), article_id: art.id, event_type: "lookup_any", word: lemma });
+        mergeLedgerEvent(lemma, "reading_lookup", 1, { source: "reading:" + art.id });
+        saveState();
+        document.getElementById("read-save-status").textContent = `● 已将正文词「${lemma}」记入生词账本`;
+      }
+      const insp = document.getElementById("art-inspector");
+      insp.classList.remove("hidden");
+      insp.innerHTML = buildInspectorHtml({
+        word: item.w,
+        ipa: item.ipa || "",
+        subMeta: item.p || "",
+        badge: `词库 ${item.b}K (#${item.frq})`,
+        enDef: item.en || "",
+        zhDef: item.zh || "",
+        tip: "",
+        unlookupBtnId: "btn-unlookup-any",
+        inspId: "art-inspector"
+      });
+      document.getElementById("btn-unlookup-any").onclick = () => {
+        stage.querySelectorAll(`.w-tok[data-lemma="${lemma}"]`).forEach(n => n.classList.remove("clicked"));
+        mergeLedgerEvent(lemma, "reading_lookup", -999, { source: "reading:" + art.id });
+        saveState();
+        insp.classList.add("hidden");
+        document.getElementById("read-save-status").textContent = `● 已取消「${lemma}」的点查标记并移出账本`;
+      };
     });
   });
 
@@ -2138,8 +2725,8 @@ function lookupLemma(rawWord) {
 function renderCustomPasteReader() {
   const stage = document.getElementById("article-stage");
   stage.innerHTML = `
-    <h1>自由粘贴任意英文文章（英译英点查 + WPM 测速）</h1>
-    <div class="muted" style="margin-bottom:10px">贴入任意推文、Unity 文档或论文段落，点击「生成可点查正文」，可计时测 WPM，任意单词一点即听美音、优先看英文释义。</div>
+    <h1>自由粘贴任意英文文章（英译英点查 + WPM 测速 + 全文连读）</h1>
+    <div class="muted" style="margin-bottom:10px">贴入任意推文、Unity 文档或论文段落，点击「生成可点查正文」，可计时测 WPM、整段连读调速，任意单词一点即听美音、优先看英文释义。</div>
     <textarea class="paste-box" id="custom-input" placeholder="Paste any English text here...">${escapeHtml(customTextRaw)}</textarea>
     <div style="margin:10px 0 14px"><button class="btn btn-primary btn-sm" onclick="parseCustomText()">生成可点查正文</button></div>
     <div id="custom-wpm-wrap" class="wpm-bar hidden">
@@ -2149,6 +2736,7 @@ function renderCustomPasteReader() {
       <button class="btn btn-ghost btn-sm hidden" id="btn-wpm-reset" onclick="resetWpmTimer()">重置</button>
       <span class="muted" id="wpm-result" style="font-size:13px"></span>
     </div>
+    <div id="custom-tts-wrap" class="hidden">${renderTtsControlBarHtml()}</div>
     <div class="article-body" id="custom-output"></div>
     <div id="custom-inspector" class="inspector hidden"></div>
   `;
@@ -2157,12 +2745,15 @@ function renderCustomPasteReader() {
 
 function parseCustomText() {
   clearWpmTimer();
+  stopArticleTts();
   customTextRaw = document.getElementById("custom-input").value;
   const out = document.getElementById("custom-output");
   const wpmWrap = document.getElementById("custom-wpm-wrap");
+  const ttsWrap = document.getElementById("custom-tts-wrap");
   if (!customTextRaw.trim()) {
     out.innerHTML = "";
     wpmWrap?.classList.add("hidden");
+    ttsWrap?.classList.add("hidden");
     return;
   }
   const wc = countEnglishWords(customTextRaw);
@@ -2175,16 +2766,28 @@ function parseCustomText() {
       finishWpmTimer("__CUSTOM__", "自由贴文阅读", wc, customClicked.size, false);
     };
   }
-  const paras = customTextRaw.trim().split(/\n+/);
-  out.innerHTML = paras.map(p => {
+  const paras = customTextRaw.trim().split(/\n+/).filter(Boolean);
+  if (ttsWrap) {
+    ttsWrap.classList.remove("hidden");
+    document.getElementById("btn-tts-play").onclick = () => playArticleTts(paras, 0, false);
+  }
+  out.innerHTML = paras.map((p, idx) => {
     const html = escapeHtml(p).replace(/\b([A-Za-z]{3,})\b/g, (m) => {
       const entry = lookupLemma(m);
       if (!entry) return m;
       const marked = (state.ledger[entry.w]?.reading_lookup || 0) > 0;
       return `<span class="w-tok ${marked ? "clicked" : ""}" data-lemma="${entry.w}">${m}</span>`;
     });
-    return `<p>${html}</p>`;
+    return `
+      <div class="para-wrap" id="para-wrap-${idx}">
+        <button class="para-speak-btn" data-pidx="${idx}">🔊 听第 ${idx + 1} 段</button>
+        <p style="margin-top:2px">${html}</p>
+      </div>
+    `;
   }).join("");
+  out.querySelectorAll(".para-speak-btn").forEach(btn => {
+    btn.onclick = () => playArticleTts(paras, Number(btn.dataset.pidx), true);
+  });
 
   out.querySelectorAll(".w-tok").forEach(el => {
     el.addEventListener("click", () => {
@@ -2313,8 +2916,32 @@ function renderHistoryTab() {
       hBody.appendChild(tr);
     });
   }
+  renderSprintTable();
   renderWpmTable();
   renderLedgerTable();
+}
+
+function renderSprintTable() {
+  const tbody = document.getElementById("sprint-tbody");
+  if (!tbody) return;
+  tbody.innerHTML = "";
+  const rows = (state.sprint_history || []).slice().reverse();
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="5" class="muted">暂无极速反应记录。去「词汇测试」选「🚀 英英极速反应 · 30 题（5秒/题）」练一轮，目标是把英英单题均速压到 4.0s 以内！</td></tr>`;
+    return;
+  }
+  rows.slice(0, 20).forEach(r => {
+    const ok = (r.avg_sec || 99) <= 4.0 && (r.acc_pct || 0) >= 80;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${escapeHtml(String(r.timestamp||"").replace("T"," "))}</td>
+      <td><span class="pill pill-purple">${r.mode==="en"?"英英极速":"英中极速"}</span></td>
+      <td><b>${Number(r.avg_sec||0).toFixed(1)}s/题</b> <span class="muted">(4s内 ${r.under_4s_pct||0}%)</span></td>
+      <td><span class="t-ok">${r.correct||0}</span> / <span class="t-wrong">${r.wrong||0}</span> / <span class="t-skip">${r.timeout||0}超时</span></td>
+      <td>${ok ? '<span class="pill pill-green">✓ 直觉达标</span>' : '<span class="pill pill-amber">提速中</span>'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
 }
 
 function renderWpmTable() {
@@ -2345,6 +2972,16 @@ function setLedgerFilter(f) { ledgerFilter = f; renderLedgerTable(); }
 
 function getFilteredLedger(overrideFilter) {
   const f = overrideFilter || ledgerFilter;
+  if (f === "flagged") {
+    return Object.values(state.flagged_words || {}).map(x => ({
+      ...(state.ledger[x.word] || {}),
+      word: x.word,
+      pos: x.pos || state.ledger[x.word]?.pos || "",
+      band: x.band || state.ledger[x.word]?.band || 0,
+      zh: x.zh || state.ledger[x.word]?.zh || "",
+      en: x.en || state.ledger[x.word]?.en || ""
+    }));
+  }
   const all = Object.values(state.ledger || {});
   let arr;
   if (f === "mastered") {
@@ -2363,7 +3000,9 @@ function getFilteredLedger(overrideFilter) {
 }
 
 function renderLedgerTable() {
-  ["active", "10k", "mastered"].forEach(k => {
+  const fCnt = document.getElementById("flagged-cnt");
+  if (fCnt) fCnt.textContent = String(Object.keys(state.flagged_words || {}).length);
+  ["active", "10k", "mastered", "flagged"].forEach(k => {
     const b = document.getElementById("lf-" + k);
     if (b) b.style.borderColor = ledgerFilter === k ? "var(--accent)" : "var(--border)";
   });
@@ -2384,7 +3023,10 @@ function renderLedgerTable() {
       <td>${w.mastered ? '<span class="pill pill-green">已攻克</span>' : `${w.review_streak||0} / 2`}</td>
       <td>${escapeHtml(w.zh||"")}</td>
       <td class="muted">${escapeHtml(w.en||"")}</td>
-      <td><button class="btn btn-ghost btn-sm" onclick="removeLedgerWord('${escapeHtml(w.word)}')">移出</button></td>
+      <td style="display:flex;gap:5px;flex-wrap:wrap">
+        ${flagBtnHtml(w.word)}
+        <button class="btn btn-ghost btn-sm" style="padding:3px 8px;font-size:11.5px" onclick="removeLedgerWord('${escapeHtml(w.word)}')">移出</button>
+      </td>
     `;
     tbody.appendChild(tr);
   });
@@ -2398,64 +3040,14 @@ function toggleLedgerWord(word, on) {
 function toggleAllLedger(on) {
   const rows = getFilteredLedger().slice(0, 20);
   rows.forEach(w => on ? selectedLedgerWords.add(w.word) : selectedLedgerWords.delete(w.word));
-  renderWpmTable();
   renderLedgerTable();
-}
-
-function renderWpmTable() {
-  const tbody = document.getElementById("wpm-tbody");
-  if (!tbody) return;
-  tbody.innerHTML = "";
-  const rows = (state.reading_speeds || []).slice().reverse();
-  if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="6" class="muted">暂无测速记录。去「微阅读 &amp; 贴文」点「开始计时裸读」，读完结算即可追踪你的英文直读速度（目标 160–220 WPM）。</td></tr>`;
-    return;
-  }
-  rows.slice(0, 30).forEach(r => {
-    const color = r.wpm >= 160 ? "var(--green)" : r.wpm >= 120 ? "var(--amber)" : "var(--accent)";
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>${escapeHtml(String(r.timestamp||"").replace("T"," "))}</td>
-      <td>${escapeHtml(r.title || r.article_id || "")}</td>
-      <td>${r.words || 0} 词</td>
-      <td>${formatClock(r.elapsed_sec || 0)}</td>
-      <td><b style="color:${color}">${r.wpm || 0} WPM</b></td>
-      <td>${r.lookups_count ?? 0} 词</td>
-    `;
-    tbody.appendChild(tr);
-  });
 }
 
 function removeLedgerWord(word) {
   delete state.ledger[word];
   selectedLedgerWords.delete(word);
   saveState();
-  renderWpmTable();
   renderLedgerTable();
-}
-
-function renderWpmTable() {
-  const tbody = document.getElementById("wpm-tbody");
-  if (!tbody) return;
-  tbody.innerHTML = "";
-  const rows = (state.reading_speeds || []).slice().reverse();
-  if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="6" class="muted">暂无测速记录。去「微阅读 &amp; 贴文」点「开始计时裸读」，读完结算即可追踪你的英文直读速度（目标 160–220 WPM）。</td></tr>`;
-    return;
-  }
-  rows.slice(0, 30).forEach(r => {
-    const color = r.wpm >= 160 ? "var(--green)" : r.wpm >= 120 ? "var(--amber)" : "var(--accent)";
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>${escapeHtml(String(r.timestamp||"").replace("T"," "))}</td>
-      <td>${escapeHtml(r.title || r.article_id || "")}</td>
-      <td>${r.words || 0} 词</td>
-      <td>${formatClock(r.elapsed_sec || 0)}</td>
-      <td><b style="color:${color}">${r.wpm || 0} WPM</b></td>
-      <td>${r.lookups_count ?? 0} 词</td>
-    `;
-    tbody.appendChild(tr);
-  });
 }
 
 function copyLedgerForAI() {
@@ -2542,6 +3134,20 @@ function mergeImportedState(incoming) {
     if (!spdKeys.has(k)) { state.reading_speeds.push(r); spdKeys.add(k); }
   }
   state.reading_speeds.sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp)));
+
+  const spIds = new Set((state.sprint_history || []).map(x => x.quiz_id || x.timestamp));
+  for (const s of (incoming.sprint_history || [])) {
+    const k = s.quiz_id || s.timestamp;
+    if (k && !spIds.has(k)) { state.sprint_history.push(s); spIds.add(k); }
+  }
+  state.sprint_history.sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp)));
+
+  if (incoming.flagged_words && typeof incoming.flagged_words === "object") {
+    state.flagged_words ||= {};
+    for (const [fw, fRec] of Object.entries(incoming.flagged_words)) {
+      if (!state.flagged_words[fw]) state.flagged_words[fw] = fRec;
+    }
+  }
 
   if (incoming.anki_sync && typeof incoming.anki_sync === "object") {
     const curTs = String(state.anki_sync?.synced_at || "");
@@ -2655,16 +3261,32 @@ async function gistPush(silent = false) {
   }
 }
 
-async function gistPull(statusElId = "gist-status") {
+function copyGistBookmarkUrl() {
+  const { gistId: rawInput } = saveGistInputs();
+  const stEl = document.getElementById("gist-status");
+  const m = rawInput.match(/([a-f0-9]{20,})/i);
+  if (!m) {
+    if (stEl) stEl.textContent = "请先填入你的私有 Gist ID，再复制直达书签链接。";
+    return;
+  }
+  const base = (typeof window !== "undefined" && window.location)
+    ? `${window.location.origin}${window.location.pathname}`
+    : "https://saikayumu.github.io/vocab-studio/";
+  const url = `${base}?gist=${m[1]}`;
+  navigator.clipboard?.writeText(url);
+  if (stEl) stEl.textContent = `✓ 已复制直达书签链接（收藏到手机/浏览器后每次打开自动同步）！`;
+}
+
+async function gistPull(statusElId = "gist-status", silent = false) {
   const { token, gistId: rawInput } = saveGistInputs();
   const stEl = document.getElementById(statusElId) || document.getElementById("gist-status");
   if (!rawInput) {
-    if (stEl) stEl.textContent = "请填入你的 Gist ID 或 Gist 链接（拉取时 Token 可留空）。";
+    if (!silent && stEl) stEl.textContent = "请填入你的 Gist ID 或 Gist 链接（拉取时 Token 可留空）。";
     return;
   }
   const idMatch = rawInput.match(/([a-f0-9]{20,})/i);
   const gistId = idMatch ? idMatch[1] : rawInput;
-  if (stEl) stEl.textContent = "正在从私有 Gist 拉取数据与定制文章…";
+  if (stEl) stEl.textContent = silent ? "☁️ 正在后台同步私有数据…" : "正在从私有 Gist 拉取数据与定制文章…";
   try {
     let parsed = null;
     let privArts = null;
@@ -2703,11 +3325,11 @@ async function gistPull(statusElId = "gist-status") {
     renderReadingTab();
     updateOverviewPill();
     const msg = `✓ 同步成功！定制文章 ${artCount} 篇 · Anki 错词 ${ankiCnt} 词 · 新增测验 ${added} 条`;
-    if (stEl) stEl.textContent = msg;
+    if (stEl) stEl.textContent = silent ? `☁️ 已自动同步（定制文章 ${artCount} 篇 · Anki 错词 ${ankiCnt} 词）` : msg;
     const other = document.getElementById(statusElId === "gist-status" ? "read-save-status" : "gist-status");
-    if (other) other.textContent = msg;
+    if (!silent && other) other.textContent = msg;
   } catch (e) {
-    if (stEl) stEl.textContent = "拉取失败：" + e.message;
+    if (stEl) stEl.textContent = silent ? "● 离线模式（使用本机浏览器缓存）" : ("拉取失败：" + e.message);
   }
 }
 
